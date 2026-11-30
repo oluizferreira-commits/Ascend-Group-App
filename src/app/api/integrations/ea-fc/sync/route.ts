@@ -27,12 +27,26 @@ export async function GET(req: NextRequest) {
       results.push({ club: c.slug, skipped: "too soon" });
       continue;
     }
-    const log = await runLoggedImport({
-      clubId: c.id, eaClubId: c.eaClubId!, trigger: "scheduled", userId: null, origin: "server",
-      batches: () => fetchAllMatchTypes(c.eaPlatform as EaPlatform, c.eaClubId!),
-    });
-    const changes = await syncMembersFromEa(c.id, c.eaPlatform as EaPlatform, c.eaClubId!);
-    results.push({ club: c.slug, status: log.status, created: log.itemsCreated, overallChanges: changes.length, error: log.errorMessage });
+    // Each step is isolated: a failure in one (e.g. EA refusing the members list) never hides the others,
+    // and the reason is returned instead of an empty HTTP 500.
+    try {
+      const log = await runLoggedImport({
+        clubId: c.id, eaClubId: c.eaClubId!, trigger: "scheduled", userId: null, origin: "server",
+        batches: () => fetchAllMatchTypes(c.eaPlatform as EaPlatform, c.eaClubId!),
+      });
+      let overallChanges: number | null = null, membersError: string | null = null;
+      try {
+        overallChanges = (await syncMembersFromEa(c.id, c.eaPlatform as EaPlatform, c.eaClubId!)).length;
+      } catch (e) {
+        membersError = (e as Error).message;
+        console.error("[sync] members failed", e);
+      }
+      results.push({ club: c.slug, status: log.status, created: log.itemsCreated, overallChanges, error: log.errorMessage, membersError });
+    } catch (e) {
+      console.error("[sync] import failed", e);
+      results.push({ club: c.slug, status: "failed", error: (e as Error).message });
+    }
   }
-  return NextResponse.json({ results });
+  const failed = results.some((r) => "status" in r && r.status === "failed");
+  return NextResponse.json({ results }, { status: failed ? 502 : 200 });
 }
