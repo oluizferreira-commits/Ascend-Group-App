@@ -16,7 +16,9 @@ export async function refreshEaAction(): Promise<RefreshState> {
     case "throttled":
       return { ok: false, message: `Acabou de ser atualizado. Tente de novo em ${r.retryInS}s.`, at };
     case "failed":
-      return { ok: false, message: "A EA não respondeu agora. Tente novamente em instantes.", at };
+      return /403|recusou/.test(r.error)
+        ? { ok: false, message: "A EA está bloqueando consultas vindas do servidor do app. As partidas continuam chegando sozinhas a cada 15 minutos pelo robô de sincronização.", at }
+        : { ok: false, message: "A EA não respondeu agora. Tente novamente em instantes.", at };
     case "done": {
       revalidatePath("/app", "layout");
       const parts = [r.created === 0 ? "Nenhuma partida nova" : r.created === 1 ? "1 partida nova importada" : `${r.created} partidas novas importadas`];

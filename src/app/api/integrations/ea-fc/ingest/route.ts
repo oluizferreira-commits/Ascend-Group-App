@@ -1,13 +1,14 @@
 /**
  * Receives match data fetched by the local sync agent (scripts/ea-sync-agent.mjs),
  * which runs on a home connection the EA CDN accepts.
- * Auth: Authorization: Bearer $EA_SYNC_TOKEN
+ * Also used by the scheduled GitHub Actions runner (EA blocks the hosting provider's IPs).
+ * Auth: Authorization: Bearer $EA_SYNC_TOKEN (or $SYNC_CRON_SECRET)
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { bearerMatches } from "@/server/token-auth";
+import { syncTokenMatches } from "@/server/token-auth";
 import { applyMembersPayload, runLoggedImport } from "@/server/services/ea-sync";
 import { EA_MATCH_TYPES } from "@/integrations/ea-fc/types";
 
@@ -18,7 +19,7 @@ const bodySchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  if (!bearerMatches(req.headers.get("authorization"), process.env.EA_SYNC_TOKEN)) {
+  if (!syncTokenMatches(req.headers.get("authorization"))) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const len = Number(req.headers.get("content-length") ?? 0);

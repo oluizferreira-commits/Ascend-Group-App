@@ -18,6 +18,8 @@ export async function GET(req: NextRequest) {
   }
   // Reminders run for every club on each scheduled call, even before EA is configured.
   for (const c of await db.select({ id: schema.clubs.id }).from(schema.clubs)) await runReminders(c.id);
+  // ?ea=0 → reminders only (the GitHub runner already fetched EA and pushed it to /ingest).
+  if (req.nextUrl.searchParams.get("ea") === "0") return NextResponse.json({ results: [], reminders: "ok" });
   const clubs = await db.select().from(schema.clubs).where(isNotNull(schema.clubs.eaClubId));
   const results = [];
   for (const c of clubs) {

@@ -101,7 +101,7 @@ export const AUTO_SYNC_INTERVAL_MIN = 15;
 /** Club-wide pause between "Atualizar agora" presses (protects the EA endpoints). */
 export const BUTTON_COOLDOWN_S = 60;
 /** Log origins that mean "the server fetched EA" (cron, visits, button). */
-const FETCH_ORIGINS = ["server", "auto", "button"];
+const FETCH_ORIGINS = ["server", "auto", "button", "agent"];
 
 /**
  * Atomically claims a fetch slot: inserts a running log only if no server-side fetch
@@ -116,7 +116,7 @@ async function claimFetchSlot(clubId: string, seconds: number, origin: string, t
       where not exists (
         select 1 from synchronization_logs
         where club_id = ${clubId} and provider = ${PROVIDER}
-          and details->>'origin' in ('server', 'auto', 'button')
+          and details->>'origin' in ('server', 'auto', 'button', 'agent')
           and started_at > now() - make_interval(secs => ${seconds})
       )
       returning id`);

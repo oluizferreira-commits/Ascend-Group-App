@@ -8,3 +8,12 @@ export function bearerMatches(header: string | null, secret: string | undefined)
   const b = createHash("sha256").update(secret).digest();
   return timingSafeEqual(a, b);
 }
+
+/**
+ * Tokens allowed to push EA data / read the sync config: the agent token and the scheduler secret.
+ * Both are server secrets known only to the club owner; accepting the scheduler secret lets the
+ * GitHub Actions runner fetch EA itself (EA blocks cloud hosting IPs) without a second secret.
+ */
+export function syncTokenMatches(header: string | null) {
+  return bearerMatches(header, process.env.EA_SYNC_TOKEN) || bearerMatches(header, process.env.SYNC_CRON_SECRET);
+}

@@ -14,19 +14,22 @@
  * Variáveis de ambiente:
  *   APP_URL         ex.: https://ascend.example.com
  *   EA_SYNC_TOKEN   o mesmo valor configurado no servidor
- *   EA_FC_CLUB_ID   id numérico do clube
+ *   EA_FC_CLUB_ID   id numérico do clube (opcional: sem ele, o agente pergunta à plataforma)
  *   EA_FC_PLATFORM  common-gen5 (padrão) ou common-gen4
+ *
+ * Também é usado pelo GitHub Actions (.github/workflows/ea-sync.yml), porque a EA bloqueia
+ * consultas vindas da hospedagem do app.
  */
 const BASE = "https://proclubs.ea.com/api/fc";
 const TYPES = ["leagueMatch", "playoffMatch", "friendlyMatch"];
-const platform = process.env.EA_FC_PLATFORM || "common-gen5";
+let platform = process.env.EA_FC_PLATFORM || "common-gen5";
 const args = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...m) => console.log(new Date().toLocaleString("pt-BR"), "|", ...m);
 
 async function eaGet(path, params) {
   const url = `${BASE}/${path}?${new URLSearchParams({ platform, ...params })}`;
-  const res = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
+  const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "AscendFC-Platform/1.0 (club stats sync)" }, signal: AbortSignal.timeout(15000) });
   if (res.status === 403) throw new Error("A EA recusou a consulta (403). Tente mais tarde; não insista em sequência.");
   if (!res.ok) throw new Error(`EA respondeu HTTP ${res.status}`);
   return res.json();
@@ -39,9 +42,22 @@ async function search(name) {
   for (const c of list) log(`clubId=${c.clubId ?? c.clubInfo?.clubId ?? "?"}  nome=${c.clubName ?? c.clubInfo?.name ?? "?"}`);
 }
 
+async function clubConfig(APP_URL, token) {
+  if (process.env.EA_FC_CLUB_ID) return { eaClubId: process.env.EA_FC_CLUB_ID, platform };
+  const res = await fetch(new URL("/api/integrations/ea-fc/config", APP_URL), { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error(`Não foi possível ler a configuração do clube (HTTP ${res.status}).`);
+  const { clubs } = await res.json();
+  if (!clubs?.length) throw new Error("Nenhum clube com integração EA configurada na plataforma.");
+  return { eaClubId: clubs[0].eaClubId, platform: clubs[0].platform || platform };
+}
+
 async function syncOnce() {
-  const { APP_URL, EA_SYNC_TOKEN, EA_FC_CLUB_ID } = process.env;
-  if (!APP_URL || !EA_SYNC_TOKEN || !EA_FC_CLUB_ID) throw new Error("Defina APP_URL, EA_SYNC_TOKEN e EA_FC_CLUB_ID.");
+  const APP_URL = (process.env.APP_URL || "").trim().replace(/\/$/, "");
+  const EA_SYNC_TOKEN = (process.env.EA_SYNC_TOKEN || "").trim();
+  if (!APP_URL || !EA_SYNC_TOKEN) throw new Error("Defina APP_URL e EA_SYNC_TOKEN.");
+  const cfg = await clubConfig(APP_URL, EA_SYNC_TOKEN);
+  const EA_FC_CLUB_ID = cfg.eaClubId;
+  platform = cfg.platform;
   const batches = [];
   for (const matchType of TYPES) {
     batches.push({ matchType, payload: await eaGet("clubs/matches", { clubIds: EA_FC_CLUB_ID, matchType, maxResultCount: "10" }) });

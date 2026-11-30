@@ -1,4 +1,9 @@
-# Free scheduled EA FC sync: calls the app every 15 minutes.
+# Free scheduled EA FC sync, every 15 minutes.
+#
+# EA blocks requests coming from the app's hosting (HTTP 403 from its CDN), so the GitHub runner
+# fetches the public Pro Clubs endpoints itself (scripts/ea-sync-agent.mjs) and pushes the data to
+# the app (/api/integrations/ea-fc/ingest). Then it triggers the app's reminders.
+#
 # Configure in GitHub → Settings → Secrets and variables → Actions:
 #   Variable APP_URL            (e.g. https://ascend-fc.vercel.app)
 #   Secret   SYNC_CRON_SECRET   (same value as in the hosting environment)
@@ -8,28 +13,42 @@ on:
     # every 15 min, off the top of the hour (GitHub may delay runs a few minutes under load)
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: read
 jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+      SECRET: ${{ secrets.SYNC_CRON_SECRET }}
     steps:
-      - name: Trigger sync
-        env:
-          APP_URL: ${{ vars.APP_URL }}
-          SECRET: ${{ secrets.SYNC_CRON_SECRET }}
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/ea-sync-agent.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare settings
+        id: cfg
         run: |
           # Tolerate stray whitespace/newlines and a trailing slash pasted into the settings.
           APP_URL="$(printf '%s' "$APP_URL" | tr -d '[:space:]')"; APP_URL="${APP_URL%/}"
           SECRET="$(printf '%s' "$SECRET" | tr -d '[:space:]')"; SECRET="${SECRET#SYNC_CRON_SECRET=}"
-          if [ -z "$APP_URL" ] || [ -z "$SECRET" ]; then
-            echo "APP_URL/SYNC_CRON_SECRET not configured yet — skipping."; exit 0
-          fi
-          code=$(curl -sS -o body.txt -w "%{http_code}" --max-time 120 -H "Authorization: Bearer $SECRET" "$APP_URL/api/integrations/ea-fc/sync" || echo 000)
+          if [ -z "$APP_URL" ] || [ -z "$SECRET" ]; then echo "APP_URL/SYNC_CRON_SECRET not configured yet — skipping."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "::add-mask::$SECRET"
+          { echo "APP_URL=$APP_URL"; echo "EA_SYNC_TOKEN=$SECRET"; } >> "$GITHUB_ENV"
+      - name: Fetch EA and push to the app
+        if: steps.cfg.outputs.skip != '1'
+        run: node scripts/ea-sync-agent.mjs --once
+      - name: Reminders
+        if: always() && steps.cfg.outputs.skip != '1'
+        run: |
+          code=$(curl -sS -o body.txt -w "%{http_code}" --max-time 120 -H "Authorization: Bearer $EA_SYNC_TOKEN" "$APP_URL/api/integrations/ea-fc/sync?ea=0" || echo 000)
           cat body.txt 2>/dev/null; echo
           if [ "$code" = "401" ]; then
-            # The app also syncs by itself on visits, so a wrong secret is a warning, not a failure e-mail every run.
             echo "::warning::SYNC_CRON_SECRET does not match the value configured on the hosting (HTTP 401). Update the repository secret."
             exit 0
           fi
-          [ "$code" = "200" ] || { echo "::error::Sync endpoint returned HTTP $code"; exit 1; }
+          [ "$code" = "200" ] || { echo "::error::Reminders endpoint returned HTTP $code"; exit 1; }
