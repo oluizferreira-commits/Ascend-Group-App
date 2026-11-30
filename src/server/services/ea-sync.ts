@@ -5,6 +5,7 @@ import { notify } from "../notify";
 import { eaGet, eaUrl, matchesUrl, EaBlockedError } from "@/integrations/ea-fc/client";
 import { importEaMatches, type ImportSummary } from "@/integrations/ea-fc/importer";
 import { syncOveralls } from "@/integrations/ea-fc/overalls";
+import { dispatchForButton, ghDispatchConfigured, maybeDispatchOnVisit } from "./gh-dispatch";
 import { EA_MATCH_TYPES, EA_PLATFORMS, eaMembersResponseSchema, type EaMatchType, type EaPlatform } from "@/integrations/ea-fc/types";
 
 export const PROVIDER = "ea_fc";
@@ -132,12 +133,14 @@ export async function lastEaUpdate(clubId: string) {
   return r?.at ? new Date(r.at) : null;
 }
 
-export type RefreshResult = { status: "done"; created: number; overallChanges: number } | { status: "throttled"; retryInS: number } | { status: "failed"; error: string } | { status: "not_configured" };
+export type RefreshResult = { status: "done"; created: number; overallChanges: number } | { status: "dispatched" } | { status: "throttled"; retryInS: number } | { status: "failed"; error: string } | { status: "not_configured" };
 
 /** "Atualizar agora": immediate EA fetch for any club member, at most once per BUTTON_COOLDOWN_S per club. */
 export async function refreshFromEa(clubId: string, userId: string): Promise<RefreshResult> {
   const cfg = await getEaConfig(clubId);
   if (!cfg.platform || !cfg.eaClubId) return { status: "not_configured" };
+  // EA blocks the hosting IPs: when configured, ask the GitHub runner to fetch right now.
+  if (ghDispatchConfigured()) return dispatchForButton(clubId);
   const logId = await claimFetchSlot(clubId, BUTTON_COOLDOWN_S, "button", "manual", userId);
   if (!logId) {
     const last = await lastServerFetch(clubId);
@@ -162,6 +165,7 @@ export async function maybeAutoSync(clubId: string) {
   try {
     const cfg = await getEaConfig(clubId);
     if (!cfg.platform || !cfg.eaClubId) return;
+    if (ghDispatchConfigured()) return await maybeDispatchOnVisit(clubId);
     const logId = await claimFetchSlot(clubId, AUTO_SYNC_INTERVAL_MIN * 60, "auto", "scheduled", null);
     if (!logId) return;
     await runLoggedImport({

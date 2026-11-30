@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { requireAction } from "../auth/session";
 import { refreshFromEa } from "../services/ea-sync";
 
-export type RefreshState = { ok: boolean; message: string; at: number };
+export type RefreshState = { ok: boolean; message: string; at: number; pending?: boolean };
 
 /** "Atualizar agora" — any club member can pull the latest EA matches (club-wide cooldown). */
 export async function refreshEaAction(): Promise<RefreshState> {
@@ -13,6 +13,8 @@ export async function refreshEaAction(): Promise<RefreshState> {
   switch (r.status) {
     case "not_configured":
       return { ok: false, message: "A integração com a EA ainda não foi configurada pela diretoria.", at };
+    case "dispatched":
+      return { ok: true, pending: true, message: "Buscando na EA… as partidas chegam em cerca de 1 minuto.", at };
     case "throttled":
       return { ok: false, message: `Acabou de ser atualizado. Tente de novo em ${r.retryInS}s.`, at };
     case "failed":
