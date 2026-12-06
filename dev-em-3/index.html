@@ -415,7 +415,7 @@ function bestSolution(level){
 }
 
 /* ================= progresso salvo ================= */
-var DEF = {tut:false, best:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
+var DEF = {tut:false, best:0, level:0, boards:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
 function load(){
   var p = {};
   try { p = JSON.parse(localStorage.getItem('devem3') || '{}') || {}; } catch(e){ p = {}; }
@@ -511,7 +511,8 @@ function startMatch(){
   G.mode = 'match';
   G.board = [null,null,null,null,null,null,null,null,null];
   G.duelNo = 0; G.used = {}; G.results = [];
-  G.startDiff = Math.max(1, Math.min(MAXD - 4, (P.best || 0) - 2));   // aquece 2 níveis abaixo do recorde
+  // cada tabuleiro começa no nível em que o anterior parou
+  G.startDiff = Math.max(1, Math.min(MAXD, P.level || P.best || 1));
   D = null;
   buildBoard();
   el.winLine.innerHTML = '';
@@ -527,14 +528,14 @@ function startMatch(){
 function startPickX(){
   G.state = 'pickX';
   G.pickLeft = 3000;
-  setBoardMsg('<span class="tag" style="background:var(--x);color:#fff">SUA VEZ</span> Escolha uma casa · próxima: nível ' + nextDiff());
+  setBoardMsg('<span class="tag" style="background:var(--x);color:#fff">SUA VEZ</span> ' + boardLabel() + ' · escolha uma casa');
   empties().forEach(function(i){ cells[i].classList.add('avail'); });
   el.pickBar.classList.add('on');
   el.pickFill.style.width = '100%';
 }
 function startPickO(){
   G.state = 'pickO';
-  setBoardMsg('<span class="tag" style="background:var(--o);color:#2a1406">RIVAL</span> O robô está escolhendo · próxima: nível ' + nextDiff());
+  setBoardMsg('<span class="tag" style="background:var(--o);color:#2a1406">RIVAL</span> ' + boardLabel() + ' · o robô escolhe');
   after(800, function(){
     if (G.state !== 'pickO') return;
     var i = aiPick('O');
@@ -557,12 +558,15 @@ function chooseX(i){
 
 /* ---------- escolha de fase ---------- */
 function nextDiff(){ return Math.min(MAXD, G.startDiff + G.duelNo); }
+function boardLabel(){ return 'Tabuleiro ' + ((P.boards || 0) + 1) + ' · próxima: nível ' + nextDiff(); }
 function pickLevel(){
   var target = nextDiff();
   var pool = LEVELS.filter(function(l){ return l.d === target && !G.used[l.id]; });
   if (!pool.length){
     // topo da escada: a fase mais difícil ainda não usada nesta partida
-    var rest = LEVELS.filter(function(l){ return !G.used[l.id] && l.d <= target; });
+    // topo da escada: fases difíceis ainda não usadas; se acabarem, repete as do topo (nunca a mesma em seguida)
+    var rest = LEVELS.filter(function(l){ return !G.used[l.id] && l.d <= target && l.d >= target - 2; });
+    if (!rest.length) rest = LEVELS.filter(function(l){ return l.d >= target - 1 && l.d <= target && l.id !== G.lastId; });
     var top = Math.max.apply(null, rest.map(function(l){ return l.d; }));
     pool = rest.filter(function(l){ return l.d === top; });
   }
@@ -571,11 +575,14 @@ function pickLevel(){
   if (pool[0].blocks.indexOf('jump') >= 0 && !P.jumpSeen) lv = LEVELS.filter(function(l){ return l.id === 'h1'; })[0];
   else if (pool[0].blocks.indexOf('rep') >= 0 && !P.repeatSeen) lv = LEVELS.filter(function(l){ return l.id === 'r1'; })[0];
   if (!lv){
+    var notLast = pool.filter(function(l){ return l.id !== G.lastId; });
+    if (notLast.length) pool = notLast;
     var fresh = pool.filter(function(l){ return P.recent.indexOf(l.id) < 0; });
     if (fresh.length) pool = fresh;
     lv = pool[Math.floor(Math.random() * pool.length)];
   }
   G.used[lv.id] = true;
+  G.lastId = lv.id;
   P.recent.push(lv.id); if (P.recent.length > 8) P.recent.shift();
   return lv;
 }
@@ -969,11 +976,17 @@ function endMatch(w, line){
     el.winLine.innerHTML = '<line x1="' + (a[0] - dx) + '" y1="' + (a[1] - dy) + '" x2="' + (b[0] + dx) + '" y2="' + (b[1] + dy) + '" stroke="' + (w === 'X' ? '#3b9cff' : '#ff8a2a') + '"/>';
   }
   if (w === 'X') P.wins++; else if (w === 'O') P.losses++; else P.draws++;
+  var from = G.startDiff;
+  if (w === 'X'){ P.level = nextDiff(); P.boards = (P.boards || 0) + 1; }   // conquistou: o próximo tabuleiro continua a subida
+  else P.level = from;                                                     // perdeu ou deu velha: repete o tabuleiro no mesmo nível
   save(); updateScore();
   setBoardMsg(w === 'X' ? 'Três em linha! Você venceu.' : w === 'O' ? 'O robô fechou uma linha.' : 'Nenhuma linha completa.');
   after(700, function(){
     el.endTitle.textContent = w === 'X' ? 'Você venceu!' : w === 'O' ? 'O robô venceu!' : 'Deu velha!';
-    el.endSub.textContent = 'Recorde: nível ' + (P.best || 0) + ' de ' + MAXD + ' · partidas: você ' + P.wins + ' · robô ' + P.losses + ' · velhas ' + P.draws;
+    el.endSub.textContent = (w === 'X'
+      ? 'Tabuleiro ' + P.boards + ' conquistado! O próximo começa no nível ' + P.level + (P.level >= MAXD ? ' (máximo)' : '') + '.'
+      : 'Tente de novo a partir do nível ' + P.level + '.') + ' Recorde: nível ' + (P.best || 0) + ' de ' + MAXD + '.';
+    el.againBtn.textContent = w === 'X' ? 'Próximo tabuleiro ▶' : 'Jogar de novo';
     el.endSheet.className = 'sheet' + (w === 'X' ? ' wx' : w === 'O' ? ' wo' : '');
     el.endSheet.hidden = false;
   });
