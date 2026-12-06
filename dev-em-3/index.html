@@ -345,6 +345,105 @@ body.paused *{animation-play-state:paused!important}
 .overlay h2{font-size:26px;font-weight:900}
 .overlay p{color:var(--dim);font-weight:700;margin:6px 0 18px}
 
+
+/* ---------- tamanho do tabuleiro: ocupa o espaço livre da tela ---------- */
+.board-wrap{width:var(--bw,min(calc(92vw - 30px),360px,calc(54vh - 40px)))}
+.tutrow .ghost + .ghost{margin-left:10px}
+#mapBtn{height:48px;padding:0 18px;border-radius:16px;font-size:17px;color:#d3daf0;display:flex;align-items:center;gap:8px}
+#mapBtn svg{width:20px;height:20px}
+@media (max-height:740px){#mapBtn{height:42px}}
+
+/* ---------- rival com presença: o robô laranja anda na ponta da barra dele ---------- */
+.bar-row.riv .bar{position:relative;overflow:visible}
+.bar-row.riv .bar i{border-radius:7px}
+.rivbot{position:absolute;top:50%;left:0;width:26px;height:22px;margin:-13px 0 0 -13px;z-index:2;pointer-events:none;
+  filter:drop-shadow(0 2px 2px #0009);transition:filter .2s}
+.rivbot svg{width:100%;height:100%;display:block}
+.rivbot.near{animation:fidget .32s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px #ff8a2a)}
+.rivbot.done{filter:drop-shadow(0 0 8px #ff8a2a);transform:scale(1.15)}
+@keyframes fidget{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(9deg) translateY(-2px)}}
+
+/* ---------- dica depois de dois erros ---------- */
+.msg.hint{background:#2a230b;border-color:var(--flag);color:#fff3c4;box-shadow:0 0 12px #ffd23f44}
+.msg.err::before{content:'⚠\00a0'}
+.msg.good::before{content:'✓\00a0'}
+.tile.hint .node{border-color:var(--flag);background:var(--flag);box-shadow:0 0 10px var(--flag)}
+.tile.hint em{color:var(--flag)!important}
+.tile.floor.hint::before{outline:2.5px solid var(--flag);outline-offset:1px}
+.tile.hole.hint::after{outline:2.5px solid var(--flag)}
+
+/* ---------- comemoração ---------- */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+#confetti i{position:absolute;left:50%;top:38%;width:9px;height:14px;border-radius:2px;background:var(--c);opacity:0;
+  animation:conf 1.5s cubic-bezier(.15,.7,.3,1) var(--d) forwards}
+@keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.estars{font-size:34px;letter-spacing:6px;line-height:1;margin:4px 0 2px}
+.estars b{color:var(--flag);text-shadow:0 0 12px #ffd23f88}
+.estars span{color:#2a3446}
+.sheet .next{display:block;margin:-8px 0 14px;padding:8px 12px;border-radius:12px;background:#0b121c;border:1px solid #2a4058;color:#cfe8ff;font-weight:800;font-size:14px}
+.sheet .rec{display:block;color:var(--flag);font-weight:900;margin:-8px 0 12px}
+
+/* ---------- mapa ---------- */
+#mapScreen{z-index:6}
+#pracCard{position:fixed;z-index:12}
+.mapscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 2px 8px;margin:0 -2px}
+.maprec{margin:6px 0 12px;padding:10px 14px;border-radius:16px;background:#0c131d;border:1px solid #2a4058;display:flex;gap:10px;justify-content:space-around;text-align:center}
+.maprec div{font-size:12px;color:var(--dim);font-weight:800}
+.maprec b{display:block;font-size:20px;color:var(--text);font-weight:900}
+.mapnote{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#2a230b;border:1px solid #7a6418;color:#fff3c4;font-weight:800;font-size:13px;text-align:center}
+.maph{font-size:16px;font-weight:900;margin:16px 2px 8px;display:flex;align-items:baseline;gap:8px}
+.maph small{font-size:12px;color:var(--dim);font-weight:800}
+.mapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bchip{position:relative;height:86px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:linear-gradient(145deg,#384354,#1b222e 45%,#141a24);border:1px solid #05080d;box-shadow:inset 0 1px 0 #ffffff26,0 3px 0 #05080d}
+.bchip::after{content:'';position:absolute;inset:6px;border-radius:11px;border:1.5px solid #29c4ee88;pointer-events:none}
+.bchip b{font-size:26px;font-weight:900;line-height:1}
+.bchip .st{font-size:14px;letter-spacing:2px;color:#2a3446}
+.bchip .st i{font-style:normal;color:var(--flag)}
+.bchip small{font-size:11px;font-weight:800;color:var(--dim)}
+.bchip.cur::after{border-color:#fff;box-shadow:0 0 10px #2ad4ff88}
+.bchip.won::after{border-color:#3b9cff}
+.bchip:disabled{opacity:.4}
+.bchip:disabled::after{border-color:#3a4558}
+.bchip:active:not(:disabled){transform:translateY(2px)}
+.pracgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prac{height:58px;border-radius:15px;font-weight:850;font-size:16px;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(#2a3546,#1a2230);border:1.5px solid #2f3d52;box-shadow:inset 0 1px 0 #ffffff1f,0 4px 0 #05080d}
+.prac i{font-style:normal;font-size:20px}
+.prac:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffffff1f,0 1px 0 #05080d}
+.prac.wide{grid-column:1 / -1}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 14px;border-radius:15px;text-align:left;
+  background:#0c131d;border:1px solid #26344a;font-weight:850;font-size:16px}
+.opt small{display:block;font-size:12px;color:var(--dim);font-weight:700}
+.opt .sw{flex:none;width:50px;height:30px;border-radius:15px;background:#26344a;position:relative;transition:background .15s}
+.opt .sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#c5cde6;transition:transform .15s}
+.opt[aria-checked="true"] .sw{background:var(--ok)}
+.opt[aria-checked="true"] .sw::after{transform:translateX(20px);background:#fff}
+.bottom-card .ghost.wide{width:100%;height:52px;margin-top:10px;font-size:17px}
+
+/* ---------- botões grandes ---------- */
+body.bigui .cmd,body.bigui .run{height:78px;font-size:22px}
+body.bigui .cmd svg,body.bigui .run svg{width:30px;height:30px}
+body.bigui .slot{height:72px}
+body.bigui .block{font-size:17px}
+body.bigui .icon-btn{width:52px;height:52px}
+body.bigui .cmds.three .cmd{font-size:17px}
+@media (max-height:640px){body.bigui .cmd,body.bigui .run{height:66px} body.bigui .slot{height:60px}}
+
+/* ---------- modo daltônico: formas e padrões além da cor ---------- */
+body.cb .tile.hole::after{background:repeating-linear-gradient(-45deg,#ffd23f 0 4px,#111 4px 8px) left top/24% 100% no-repeat,
+  repeating-linear-gradient(-45deg,#ffd23f 0 4px,#111 4px 8px) right top/24% 100% no-repeat}
+body.cb .tile.hole .node{border-radius:2px;border-color:#ffd23f;transform:rotate(45deg)}
+body.cb .tile.hole em::after{content:' ✕'}
+body.cb .cell.rivalpick .mon{border-style:dashed;border-width:3px}
+body.cb .bar-row.you.low .bar i{background:repeating-linear-gradient(90deg,#ff4d6d 0 6px,#ffe0e6 6px 9px)}
+body.cb .block.bad{outline-style:dashed}
+body.cb .msg.err{border-style:dashed;border-width:2.5px}
+body.cb #winLine line.wo{stroke-width:12}
+body.cb .cell.mo .mark svg circle{stroke-width:18}
+@media (prefers-reduced-motion:reduce){.rivbot.near{animation:none}#confetti{display:none}}
+
 @media (prefers-reduced-motion:reduce){
   .cell.zap,.cell .ring,#winLine line,.cell.avail{animation:none!important}
   .cell.avail{box-shadow:0 3px 0 #05080d,0 0 0 3px #2ad4ff55}
@@ -438,7 +537,7 @@ body.paused *{animation-play-state:paused!important}
     </div>
     <div id="pickBar" class="pickbar"><i id="pickFill"></i></div>
   </div>
-  <div class="tutrow"><button id="tutBtn" class="ghost">Refazer treino</button></div>
+  <div class="tutrow"><button id="mapBtn" class="ghost" aria-label="Mapa, treino livre e ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="#d3daf0" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button><button id="tutBtn" class="ghost">Refazer treino</button></div>
 </section>
 
 <section id="duelScreen" class="screen" hidden aria-label="Disputa">
@@ -456,7 +555,7 @@ body.paused *{animation-play-state:paused!important}
     </div>
     <div class="bar-row riv">
       <span class="who"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="none" stroke="#ff8a2a" stroke-width="16"/></svg>Rival</span>
-      <div class="bar"><i id="rivFill"></i></div><span id="rivTxt" class="val">pronto</span>
+      <div class="bar"><i id="rivFill"></i><span id="rivBot" class="rivbot" aria-hidden="true"></span></div><span id="rivTxt" class="val">pronto</span>
     </div>
   </div>
   <div id="msg" class="msg">Leve o robô até a bandeira</div>
@@ -474,9 +573,42 @@ body.paused *{animation-play-state:paused!important}
   </div>
 </section>
 
+<section id="mapScreen" class="screen" hidden aria-label="Mapa">
+  <header class="brandbar" aria-label="Dev em 3"><i class="screw l"></i><i class="slash l"></i><div class="brand"><i>‹</i>Dev em <b>3</b><i>›</i></div><i class="slash r"></i><i class="screw r"></i></header>
+  <div class="top"><div class="duel-title">Mapa<small>Tabuleiros, treino livre e ajustes</small></div><div class="spacer"></div><button id="mapBack" class="ghost">Voltar</button></div>
+  <div class="mapscroll">
+    <div id="mapRec" class="maprec"></div>
+    <div id="mapNote" class="mapnote" hidden>Escolher outro tabuleiro ou treinar descarta a grade atual.</div>
+    <div id="mapGrid" class="mapgrid"></div>
+    <h3 class="maph">Treino livre <small>sem rival e sem relógio</small></h3>
+    <div id="pracGrid" class="pracgrid">
+      <button class="prac" data-k="hole"><i>⬛</i>Buracos</button>
+      <button class="prac" data-k="rep"><i>↻</i>Repetir 2×</button>
+      <button class="prac" data-k="star"><i>★</i>Estrelas</button>
+      <button class="prac" data-k="spring"><i>⤴</i>Molas</button>
+    </div>
+    <h3 class="maph">Ajustes</h3>
+    <div class="opts">
+      <button id="optSound" class="opt" role="switch" aria-checked="true"><span>Som e vibração<small>Efeitos sonoros e vibração curta nos erros</small></span><i class="sw"></i></button>
+      <button id="optBig" class="opt" role="switch" aria-checked="false"><span>Botões grandes<small>Comandos e encaixes maiores, bons para dedos pequenos</small></span><i class="sw"></i></button>
+      <button id="optCb" class="opt" role="switch" aria-checked="false"><span>Modo daltônico<small>Buracos, erros e marcas ganham formas e padrões</small></span><i class="sw"></i></button>
+    </div>
+  </div>
+</section>
+
+<div id="pracCard" class="bottom-card" hidden>
+  <h3 id="pracTxt">Resolvido!</h3>
+  <button id="pracNext" class="big go">Próximo desafio</button>
+  <button id="pracExit" class="ghost wide">Voltar ao mapa</button>
+</div>
+<div id="confetti" aria-hidden="true"></div>
+
 <div id="endSheet" class="sheet" hidden>
+  <div id="endStars" class="estars" hidden></div>
   <h2 id="endTitle">Você venceu!</h2>
   <p id="endSub"></p>
+  <span id="endRec" class="rec" hidden></span>
+  <span id="endNext" class="next" hidden></span>
   <button id="againBtn" class="big">Jogar de novo</button>
 </div>
 
@@ -685,17 +817,63 @@ function bestSolution(level){
 }
 
 /* ================= progresso salvo ================= */
-var DEF = {starSeen:false, springSeen:false, tut:false, best:0, board:0, level:0, boards:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
+var DEF = {sound:true, bigui:false, cb:false, stars:{}, fast:0, starSeen:false, springSeen:false, tut:false, best:0, board:0, level:0, boards:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
 function load(){
   var p = {};
   try { p = JSON.parse(localStorage.getItem('devem3') || '{}') || {}; } catch(e){ p = {}; }
-  var o = {}; for (var k in DEF) o[k] = (k in p) ? p[k] : (Array.isArray(DEF[k]) ? [] : DEF[k]);
+  var o = {}; for (var k in DEF) o[k] = (k in p) ? p[k] : (Array.isArray(DEF[k]) ? [] : (DEF[k] && typeof DEF[k] === 'object') ? {} : DEF[k]);
   return o;
 }
 var P = load();
 if (!P.board) P.board = P.level > 3 ? Math.min(4, 1 + (P.boards || 0)) : 1;   // migra o progresso da versão anterior
 var S = {x:0, o:0, d:0};   // placar da sessão (tabuleiros), preservado entre grades
 function save(){ try { localStorage.setItem('devem3', JSON.stringify(P)); } catch(e){} }
+
+
+/* ================= som e vibração (gerados no próprio aparelho, sem arquivos) ================= */
+var AC = null;
+function audio(){
+  if (!P.sound) return null;
+  if (!AC){ var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { AC = new C(); } catch(e){ return null; } }
+  if (AC.state === 'suspended') try { AC.resume(); } catch(e){}
+  return AC;
+}
+document.addEventListener('pointerdown', function(){ if (P.sound) audio(); }, true);   // iOS só libera áudio dentro de um toque
+function tone(f, d, type, vol, f2, delay){
+  var a = audio(); if (!a) return;
+  var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || .1, t + .012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(a.destination);
+  o.start(t); o.stop(t + d + .03);
+}
+function seq(notes, d, type, vol, gap){ notes.forEach(function(f, i){ tone(f, d, type, vol, null, i * gap); }); }
+var SFX = {
+  place:  function(){ tone(660, .07, 'square', .045); },
+  remove: function(){ tone(330, .08, 'square', .04); },
+  select: function(){ tone(520, .11, 'triangle', .1, 780); },
+  run:    function(){ seq([440, 660], .09, 'triangle', .08, .07); },
+  walk:   function(){ tone(210, .06, 'triangle', .07); },
+  jump:   function(){ tone(300, .26, 'sine', .09, 720); },
+  spring: function(){ tone(190, .36, 'sine', .12, 950); },
+  star:   function(){ seq([988, 1319], .1, 'sine', .08, .07); },
+  fall:   function(){ tone(520, .5, 'sawtooth', .045, 90); },
+  err:    function(){ tone(170, .22, 'square', .055, 120); },
+  win:    function(){ seq([523, 659, 784], .14, 'triangle', .1, .09); },
+  lose:   function(){ seq([392, 330, 262], .18, 'triangle', .09, .12); },
+  mark:   function(){ tone(880, .12, 'sine', .06, 1320); },
+  tick:   function(){ tone(1000, .04, 'square', .03); },
+  warn:   function(){ seq([740, 740], .07, 'square', .035, .1); },
+  rival:  function(){ tone(392, .12, 'triangle', .07, 330); },
+  fanfare:function(){ seq([523, 659, 784, 1047, 784, 1047], .18, 'triangle', .1, .11); },
+  draw:   function(){ seq([440, 440], .15, 'triangle', .08, .18); }
+};
+function sfx(n){ if (!P.sound || paused) return; try { SFX[n](); } catch(e){} }
+function buzz(ms){ if (P.sound && navigator.vibrate) try { navigator.vibrate(ms); } catch(e){} }   // o Safari do iPhone não vibra por página
 
 /* ================= relógio do jogo (pausável) ================= */
 var paused = false, gt = 0, lastTs = 0, timers = [];
@@ -730,12 +908,12 @@ var cells = [];
 var el = {};
 ['boardScreen','duelScreen','board','boardMsg','pcb','scr','frameTr','traces','boardWrap','boardTitle','boardDuel','pickBar','pickFill','winLine','scoreX','scoreO','pauseBtn','pauseBtn2','tutBtn',
  'duelTitle','skipTut','bars','youRow','youFill','youTime','rivFill','rivTxt','msg','stage','track','controls','slots','cmds',
- 'runBtn','demoSkip','stamp','tutCard','tutGo','endSheet','endTitle','endSub','againBtn','pauseOv','resumeBtn'].forEach(function(id){ el[id] = $(id); });
+ 'runBtn','demoSkip','stamp','tutCard','tutGo','endSheet','endTitle','endSub','againBtn','pauseOv','resumeBtn',
+ 'mapBtn','mapScreen','mapBack','mapRec','mapNote','mapGrid','pracGrid','optSound','optBig','optCb','pracCard','pracTxt','pracNext','pracExit','confetti','endStars','endRec','endNext','rivBot'].forEach(function(id){ el[id] = $(id); });
 
 /* ---------- tabuleiro ---------- */
 /* Miniatura de arena: os mesmos materiais da arena grande (oficina, plataformas, vão, bandeira e o robô) */
 var ROBOT_INNER = ROBOT_SVG.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-var DECOR = ['..._F', '._..F', '.._.F', '._._F', '...F', '.._F', '._.F', '..._.F', '.._..F'];
 function r1(n){ return Math.round(n * 10) / 10; }
 function miniSVG(t){
   var n = t.length, tw = Math.min(18, 84 / n), x0 = (100 - tw * n) / 2, top = 72, g = tw * .06;
@@ -759,6 +937,13 @@ function miniSVG(t){
   s += '<g class="mbot"><svg x="' + r1(x0) + '" y="' + r1(top - tw * 1.02) + '" width="' + r1(tw) + '" height="' + r1(tw * 1.05) + '" viewBox="0 0 60 64">' + ROBOT_INNER + '</svg></g>';
   return s + '</svg>';
 }
+function miniFree(){
+  return '<svg class="mini" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<svg width="100" height="100" viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice"><use href="#shop" xlink:href="#shop"/></svg>' +
+    '<rect x="0" y="82" width="100" height="18" fill="url(#gMetal)"/><rect x="0" y="82" width="100" height="2.6" fill="#3ee093" opacity=".55"/>' +
+    '<text x="50" y="66" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-weight="900" font-size="40" fill="#7fe6ff" opacity=".9" style="filter:drop-shadow(0 0 4px #2ad4ff)">?</text>' +
+    '<g class="mbot"><svg x="8" y="66.5" width="15" height="16" viewBox="0 0 60 64">' + ROBOT_INNER + '</svg></g></svg>';
+}
 function setMini(i, t){ var m = cells[i] && cells[i].querySelector('.mon'); if (m) m.innerHTML = miniSVG(t); }
 function buildBoard(){
   el.board.innerHTML = '';
@@ -767,8 +952,8 @@ function buildBoard(){
   for (var i = 0; i < 9; i++){
     var b = document.createElement('button');
     b.className = 'cell';
-    b.setAttribute('aria-label', 'Casa ' + (i + 1));
-    b.innerHTML = '<span class="mon">' + miniSVG(DECOR[(i + 2 * (G.boardNo || 1)) % 9]) + '</span><div class="mark"></div><i class="ring"></i>';
+    b.setAttribute('aria-label', 'Casa ' + (i + 1) + ', livre');
+    b.innerHTML = '<span class="mon">' + miniFree() + '</span><div class="mark"></div><i class="ring"></i>';
     (function(i){ b.addEventListener('click', function(){ onCellTap(i); }); })(i);
     el.board.appendChild(b);
     cells.push(b);
@@ -804,6 +989,16 @@ function screwsSVG(w, h, m, r){
   return out;
 }
 if (window.ResizeObserver){ var traceRO = new ResizeObserver(drawTraces); traceRO.observe(el.boardWrap); }
+function fitBoard(){
+  if (el.boardScreen.hidden || el.boardScreen.classList.contains('ended') || el.boardScreen.classList.contains('zoomed')) return;
+  var area = el.pcb.parentNode, h = area.clientHeight, w = area.clientWidth;
+  if (!h || !w) return;
+  var size = Math.floor(Math.min(w - 40, h - 28 - 12 - 14 - 6, 460));
+  size = Math.max(150, size);
+  el.boardWrap.style.setProperty('--bw', size + 'px');
+  el.pickBar.style.width = (size + 28) + 'px';
+}
+window.addEventListener('resize', fitBoard);
 function updateScore(){ el.scoreX.textContent = S.x; el.scoreO.textContent = S.o; }
 function setBoardMsg(html){ el.boardMsg.innerHTML = html; }
 function empties(){ var r = []; for (var i = 0; i < 9; i++) if (!G.board[i]) r.push(i); return r; }
@@ -840,8 +1035,8 @@ function startMatch(){
   clearTimers(); runId++;
   G.mode = 'match';
   G.board = [null,null,null,null,null,null,null,null,null];
-  G.duelNo = 0; G.used = {}; G.results = [];   // contador de disputas e fases zeram a cada grade
-  G.boardNo = P.board || 1;                      // o número só sobe quando você fecha três X
+  G.duelNo = 0; G.used = {}; G.results = []; G.newFast = false;   // contador de disputas e fases zeram a cada grade
+  G.boardNo = G.forceBoard || P.board || 1;      // o mapa e o botão do resultado escolhem; senão, o mais alto liberado
   G.plan = planFor(G.boardNo);
   el.boardTitle.textContent = 'Tabuleiro ' + G.boardNo;
   D = null;
@@ -850,12 +1045,16 @@ function startMatch(){
   el.boardScreen.classList.remove('ended');
   el.boardWrap.style.width = '';
   el.endSheet.hidden = true;
+  el.mapScreen.hidden = true;
+  el.pracCard.hidden = true;
+  el.confetti.innerHTML = '';
   el.pickBar.classList.remove('on');
   el.duelScreen.hidden = true;
   el.boardScreen.hidden = false;
   el.boardScreen.classList.remove('zoomed');
   el.boardScreen.style.transform = '';
   updateScore();
+  fitBoard();
   startPickX();
 }
 
@@ -876,6 +1075,7 @@ function startPickO(){
     if (G.state !== 'pickO') return;
     var i = aiPick('O');
     cells[i].classList.add('rivalpick');
+    sfx('rival');
     G.state = 'picked';
     after(450, function(){ startDuel(i, 'O'); });
   });
@@ -886,6 +1086,7 @@ function onCellTap(i){
 }
 function chooseX(i){
   G.state = 'picked';
+  sfx('select');
   el.pickBar.classList.remove('on');
   cells.forEach(function(c){ c.classList.remove('avail'); });
   cells[i].classList.add('chosen');
@@ -964,6 +1165,7 @@ function startDuel(cell, chooser){
 
   el.duelTitle.innerHTML = 'Tabuleiro ' + G.boardNo + ' · Disputa ' + G.duelNo + '<small>Casa ' + (cell + 1) + ' · ' + (chooser === 'X' ? 'você escolheu' : 'o rival escolheu') + '</small>';
   el.skipTut.hidden = true;
+  el.pracCard.hidden = true;
   el.bars.hidden = false;
   el.tutCard.hidden = true;
   el.stamp.hidden = true;
@@ -1151,7 +1353,8 @@ el.cmds.addEventListener('click', function(ev){
   if (D.seq.length >= D.level.slots) return;
   if (c === 'rep'){ var last = D.seq[D.seq.length - 1]; if (last !== 'walk' && last !== 'jump') return; }
   D.seq.push(c);
-  if (el.msg.classList.contains('err')) setMsg(levelTip(D.level, false));
+  sfx('place');
+  if (el.msg.classList.contains('err')){ if (D.hint) setMsg(D.hint.txt, 'hint'); else setMsg(levelTip(D.level, false)); }
   renderSlots(); updateCmdState();
 });
 el.slots.addEventListener('click', function(ev){
@@ -1159,6 +1362,7 @@ el.slots.addEventListener('click', function(ev){
   if (!b || !D || G.state !== 'input') return;
   var i = +b.getAttribute('data-i');
   D.seq.splice(i, 1);
+  sfx('remove');
   renderSlots(); updateCmdState();
 });
 
@@ -1186,11 +1390,12 @@ function playSteps(res, onEnd){
       if (sp){ sp.classList.remove('boing'); void sp.offsetWidth; sp.classList.add('boing'); }
     }
     moveBot(s.to, s.cmd);
+    sfx(s.cmd);
     after(s.cmd === 'walk' ? 300 : 470, function(){
       if (my !== runId) return;
-      if (s.star != null){ var stEl = el.track.querySelector('.star[data-i="' + s.star + '"]'); if (stEl) stEl.classList.add('got'); }
+      if (s.star != null){ var stEl = el.track.querySelector('.star[data-i="' + s.star + '"]'); if (stEl) stEl.classList.add('got'); sfx('star'); }
       if (s.res === 'fall' || s.res === 'off'){
-        botAnim('fall');
+        botAnim('fall'); sfx('fall');
         var tile = el.track.querySelectorAll('.tile')[s.to];
         if (tile) tile.classList.add('flash');
         after(560, function(){ if (my === runId) onEnd(); });
@@ -1220,9 +1425,10 @@ function onRun(){
   var res = simulate(D.level, D.seq);
   if (res.reason === 'badrep'){ feedback(res); return; }
   setMsg('Executando…');
+  sfx('run');
   playSteps(res, function(){
     if (res.ok){
-      if (D.tutorial) tutorialWin(); else resolveDuel('X');
+      if (D.tutorial) tutorialWin(); else if (D.practice) practiceWin(); else resolveDuel('X');
     } else feedback(res);
   });
 }
@@ -1262,6 +1468,9 @@ function feedback(res){
     if (tile) tile.classList.add('stop');
   }
   setMsg(errorText(res), 'err');
+  if (res.reason !== 'fall' && res.reason !== 'off') sfx('err');
+  buzz(60);
+  D.errs = (D.errs || 0) + 1;
   after(1150, function(){
     if (!D || D.resolved || my !== runId) return;
     resetBot();
@@ -1269,7 +1478,24 @@ function feedback(res){
     renderSlots(); updateCmdState();
     var b2 = el.slots.querySelectorAll('.block');
     if (b2[res.block]) b2[res.block].classList.add('bad');
+    if (D.errs >= 2) showHint();          // dois erros seguidos: aponta um caminho, sem entregar a sequência
   });
+}
+
+function showHint(){
+  var lv = D.level, sol = bestSolution(lv);
+  if (!sol) return;
+  if (!D.hint){
+    var r = simulate(lv, sol), at = -1, txt;
+    for (var i = 0; i < r.steps.length; i++) if (r.steps[i].cmd === 'jump'){ at = r.steps[i].from; break; }
+    if (at >= 0) txt = 'Dica: um pulo que funciona começa ' + (at === 0 ? 'no início' : 'na casa ' + at) + '.';
+    else if (lv.t.indexOf('*') >= 0){ at = lv.t.indexOf('*'); txt = 'Dica: vá andando e pise na estrela da casa ' + at + '.'; }
+    else txt = 'Dica: são ' + (lv.t.length - 1) + ' passos até a bandeira.' + (lv.blocks.indexOf('rep') >= 0 ? ' Repetir 2× economiza blocos.' : '');
+    D.hint = {at: at, txt: txt};
+  }
+  var tiles = el.track.querySelectorAll('.tile');
+  if (D.hint.at >= 0 && tiles[D.hint.at]) tiles[D.hint.at].classList.add('hint');
+  setMsg(D.hint.txt, 'hint');
 }
 
 /* ---------- placar da disputa ---------- */
@@ -1281,11 +1507,18 @@ function updateBars(){
   el.youRow.classList.toggle('low', TIME - c < 2000);
   var p = Math.min(1, D.clock / D.rival);
   el.rivFill.style.width = (100 * p) + '%';
+  el.rivBot.style.left = (100 * p) + '%';
+  el.rivBot.classList.toggle('near', p >= .75 && p < 1 && G.state === 'input');
+  el.rivBot.classList.toggle('done', p >= 1);
   el.rivTxt.textContent = G.state === 'input' || G.state === 'running' || G.state === 'feedback' ? (p >= 1 ? 'pronto!' : Math.round(p * 100) + '%') : (D.clock ? Math.round(p * 100) + '%' : 'aguarda');
 }
 function tick(dt){
   if (G.state === 'input' && D && D.timed && !D.resolved){
+    var before = D.clock;
     D.clock += dt;
+    var left0 = Math.min(TIME, D.rival) - before, left1 = Math.min(TIME, D.rival) - D.clock;
+    if (left1 > 0 && left1 < 3000 && Math.ceil(left0 / 1000) !== Math.ceil(left1 / 1000)) sfx('tick');
+    if (before / D.rival < .8 && D.clock / D.rival >= .8) sfx('warn');
     if (D.clock > D.rival){ D.clock = D.rival; updateBars(); resolveDuel('O', D.rival >= TIME ? 'time' : 'rival'); return; }
     updateBars();
   }
@@ -1307,6 +1540,9 @@ function resolveDuel(w, why){
   G.state = 'resolved';
   G.results.push(w);
   conquestFx(w);
+  sfx(w === 'X' ? 'win' : 'lose');
+  if (w !== 'X') buzz(120);
+  if (w === 'X' && D.timed && (!P.fast || D.playerTime < P.fast)){ P.fast = Math.round(D.playerTime); save(); G.newFast = true; }
   updateCmdState();
   highlight(null);
   var st = el.stamp, html;
@@ -1344,6 +1580,7 @@ function placeMark(i, w){
   if (G.cellT[i]) setMini(i, G.cellT[i]);
   c.classList.add('filled','pop', w === 'X' ? 'charge-x' : 'charge-o', w === 'X' ? 'mx' : 'mo');   // o pulso chega na casa e desenha o símbolo
   c.querySelector('.mark').innerHTML = w === 'X' ? X_SVG : O_SVG;
+  sfx('mark');
   c.setAttribute('aria-label', 'Casa ' + (i + 1) + ': ' + (w === 'X' ? 'X, sua' : 'O, do rival'));
 }
 function afterMark(w){
@@ -1366,7 +1603,16 @@ function endMatch(w, line){
   }
   if (w === 'X'){ P.wins++; S.x++; } else if (w === 'O'){ P.losses++; S.o++; } else { P.draws++; S.d++; }
   var done = G.boardNo;
-  if (w === 'X'){ P.board = done + 1; P.best = Math.max(P.best || 0, done); }   // fechou três X: libera o próximo tabuleiro
+  G.lastWin = w === 'X';
+  var stars = 0;
+  if (w === 'X'){
+    P.board = Math.max(P.board || 1, done + 1); P.best = Math.max(P.best || 0, done);   // fechou três X: libera o próximo tabuleiro
+    var lost = G.results.filter(function(r){ return r === 'O'; }).length;
+    stars = lost === 0 ? 3 : lost <= 2 ? 2 : 1;                                        // 3★ sem perder nenhuma casa
+    P.stars[done] = Math.max(P.stars[done] || 0, stars);
+  }
+  sfx(w === 'X' ? 'fanfare' : w === 'O' ? 'lose' : 'draw');
+  if (w === 'X') confetti();
   save(); updateScore();
   setBoardMsg(w === 'X' ? 'Três em linha! Você venceu.' : w === 'O' ? 'O robô fechou uma linha.' : 'Nenhuma linha completa.');
   after(700, function(){
@@ -1375,6 +1621,13 @@ function endMatch(w, line){
       ? 'Você fechou três X em ' + G.duelNo + ' disputas.'
       : (w === 'O' ? 'Ele fechou uma linha.' : 'Ninguém fechou uma linha.') + ' Jogue o Tabuleiro ' + done + ' de novo.';
     el.againBtn.textContent = w === 'X' ? 'Jogar tabuleiro ' + (done + 1) : 'Tentar novamente';
+    el.endStars.hidden = w !== 'X';
+    el.endStars.innerHTML = starsHTML(stars);
+    el.endStars.setAttribute('aria-label', stars + ' de 3 estrelas');
+    el.endRec.hidden = !(w === 'X' && G.newFast);
+    el.endRec.textContent = '⚡ Novo recorde de execução: ' + fmt(P.fast);
+    el.endNext.hidden = w !== 'X';
+    el.endNext.textContent = 'Tabuleiro ' + (done + 1) + ': ' + nextPreview(done + 1);
     el.endSheet.className = 'sheet' + (w === 'X' ? ' wx' : w === 'O' ? ' wo' : '');
     el.endSheet.hidden = false;
     fitBoardAboveSheet();
@@ -1388,9 +1641,27 @@ function fitBoardAboveSheet(){
   var over = r.bottom - top;
   if (over > 0) el.boardWrap.style.width = Math.max(140, el.boardWrap.offsetWidth - over) + 'px';
 }
+function starsHTML(n){ var h = ''; for (var i = 0; i < 3; i++) h += i < n ? '<b>★</b>' : '<span>★</span>'; return h; }
+function nextPreview(n){
+  var pl = planFor(n);
+  if (n === 2) return 'O buraco muda de lugar. Leia o terreno antes de montar.';
+  var t = (pl.label || 'Percursos mais longos.').replace(/^Novidade: /, '');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function confetti(){
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var cols = ['#3b9cff', '#ffd23f', '#3ee093', '#2ad4ff', '#ffffff', '#8b5cf6'], h = '';
+  for (var i = 0; i < 34; i++){
+    var a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 180;
+    h += '<i style="--c:' + cols[i % cols.length] + ';--x:' + Math.round(Math.cos(a) * r) + 'px;--y:' + Math.round(Math.sin(a) * r * .8 + 160) + 'px;--r:' + Math.round(Math.random() * 720 - 360) + 'deg;--d:' + (Math.random() * .15).toFixed(2) + 's"></i>';
+  }
+  el.confetti.innerHTML = h;
+  setTimeout(function(){ el.confetti.innerHTML = ''; }, 1900);
+}
 el.againBtn.addEventListener('click', function(){
   if (G.state !== 'over' || el.endSheet.hidden) return;   // dois toques rápidos avançam uma vez só
   G.state = 'starting';
+  G.forceBoard = G.lastWin ? G.boardNo + 1 : G.boardNo;
   startMatch();
 });
 
@@ -1440,6 +1711,9 @@ function startTutorial(){
   el.duelScreen.classList.remove('zooming', 'entering');
   el.duelTitle.innerHTML = 'Treino<small>sem cronômetro</small>';
   el.skipTut.hidden = false;
+  el.skipTut.textContent = 'Pular treino';
+  el.mapScreen.hidden = true;
+  el.pracCard.hidden = true;
   el.bars.hidden = true;
   el.stamp.hidden = true;
   el.tutCard.hidden = true;
@@ -1464,7 +1738,121 @@ function finishTutorial(){
   startMatch();
 }
 el.tutGo.addEventListener('click', finishTutorial);
-el.skipTut.addEventListener('click', function(){ if (G.mode === 'tutorial') finishTutorial(); });
+el.skipTut.addEventListener('click', function(){ if (G.mode === 'tutorial') finishTutorial(); else if (G.mode === 'practice') exitPractice(); });
+
+/* ---------- mapa ---------- */
+function canLeaveBoard(){ return G.state === 'pickX' || G.state === 'over'; }
+function openMap(from){
+  G.mapFrom = from || G.state;
+  G.state = 'map';
+  el.pickBar.classList.remove('on');
+  el.endSheet.hidden = true;
+  renderMap();
+  el.mapScreen.hidden = false;
+  el.boardScreen.hidden = true;
+  el.mapScreen.querySelector('.mapscroll').scrollTop = 0;
+}
+function closeMap(){
+  el.mapScreen.hidden = true;
+  el.boardScreen.hidden = false;
+  var f = G.mapFrom;
+  if (f === 'over'){ G.state = 'over'; el.endSheet.hidden = false; }
+  else if (f === 'pickX'){ fitBoard(); startPickX(); }
+  else startMatch();
+}
+function renderMap(){
+  var top = Math.max((P.board || 1) + 1, 7), h = '';
+  for (var n = 1; n <= top; n++){
+    var open = n <= (P.board || 1), st = P.stars[n] || 0, cur = n === G.boardNo && G.mapFrom !== 'fresh';
+    var stx = ''; for (var k = 0; k < 3; k++) stx += k < st ? '<i>★</i>' : '★';
+    h += '<button class="bchip' + (st ? ' won' : '') + (cur ? ' cur' : '') + '" data-n="' + n + '"' + (open ? '' : ' disabled') +
+      ' aria-label="Tabuleiro ' + n + (open ? (st ? ', ' + st + ' de 3 estrelas' : '') : ', bloqueado') + '"><b>' + n + '</b><span class="st">' + stx + '</span><small>' +
+      (!open ? 'bloqueado' : cur ? 'atual' : st ? 'vencido' : 'liberado') + '</small></button>';
+  }
+  el.mapGrid.innerHTML = h;
+  var total = 0; for (var b in P.stars) total += P.stars[b] || 0;
+  el.mapRec.innerHTML = '<div><b>' + (P.best || 0) + '</b>maior tabuleiro vencido</div><div><b>' + total + '★</b>estrelas</div><div><b>' + (P.fast ? fmt(P.fast) : '—') + '</b>execução mais rápida</div>';
+  el.mapNote.hidden = !(G.mapFrom === 'pickX' && G.duelNo > 0);
+  renderOpts();
+}
+el.mapBtn.addEventListener('click', function(){ if (canLeaveBoard()) openMap(); });
+el.mapBack.addEventListener('click', function(){ if (G.state === 'map') closeMap(); });
+el.mapGrid.addEventListener('click', function(ev){
+  var b = ev.target.closest('.bchip');
+  if (!b || b.disabled || G.state !== 'map') return;
+  G.forceBoard = +b.getAttribute('data-n');
+  el.boardScreen.hidden = false;
+  startMatch();
+});
+
+/* ---------- ajustes ---------- */
+function applyPrefs(){
+  document.body.classList.toggle('bigui', !!P.bigui);
+  document.body.classList.toggle('cb', !!P.cb);
+}
+function renderOpts(){
+  el.optSound.setAttribute('aria-checked', P.sound ? 'true' : 'false');
+  el.optBig.setAttribute('aria-checked', P.bigui ? 'true' : 'false');
+  el.optCb.setAttribute('aria-checked', P.cb ? 'true' : 'false');
+}
+[['optSound', 'sound'], ['optBig', 'bigui'], ['optCb', 'cb']].forEach(function(o){
+  el[o[0]].addEventListener('click', function(){
+    P[o[1]] = !P[o[1]]; save(); applyPrefs(); renderOpts();
+    if (o[1] === 'sound' && P.sound) sfx('select');
+  });
+});
+
+/* ---------- treino livre ---------- */
+var PRACTICE = {
+  hole:   {name:'Buracos',    ids:['a2', 'c0'].concat(idsOf('b'), idsOf('c'))},
+  rep:    {name:'Repetir 2×', ids:['r1'].concat(idsOf('r'))},
+  star:   {name:'Estrelas',   ids:['s0'].concat(idsOf('s'))},
+  spring: {name:'Molas',      ids:['m0'].concat(idsOf('m'))}
+};
+function startPractice(kind){
+  clearTimers(); runId++;
+  var pk = PRACTICE[kind], ids = pk.ids.filter(function(id){ return id !== G.pracLast; });
+  var lv = byId(ids[Math.floor(Math.random() * ids.length)]);
+  G.mode = 'practice'; G.pracKind = kind; G.pracLast = lv.id;
+  G.state = 'input';
+  D = {cell:-1, level:lv, seq:[], clock:0, rival:TIME, resolved:false, timed:false, practice:true, newBlock:null};
+  el.endSheet.hidden = true; el.mapScreen.hidden = true; el.boardScreen.hidden = true;
+  el.pracCard.hidden = true; el.tutCard.hidden = true; el.stamp.hidden = true; el.demoSkip.hidden = true;
+  el.duelScreen.hidden = false;
+  el.duelScreen.style.transform = 'none'; el.duelScreen.style.opacity = '1';
+  el.duelScreen.classList.remove('zooming', 'entering');
+  el.duelTitle.innerHTML = 'Treino livre · ' + pk.name + '<small>sem rival e sem relógio</small>';
+  el.skipTut.hidden = false; el.skipTut.textContent = 'Sair';
+  el.bars.hidden = true;
+  el.runBtn.hidden = false;
+  el.controls.classList.remove('off');
+  setMsg(levelTip(lv, false));
+  renderTrack(); renderSlots(); renderCmds(); layoutTrack();
+}
+function practiceWin(){
+  D.resolved = true;
+  G.state = 'tutDone';
+  highlight(null);
+  sfx('win');
+  setMsg('Mandou bem!', 'good');
+  el.pracTxt.textContent = 'Resolvido! Quer outro de ' + PRACTICE[G.pracKind].name + '?';
+  el.pracCard.hidden = false;
+}
+function exitPractice(){
+  clearTimers(); runId++;
+  el.pracCard.hidden = true;
+  el.duelScreen.hidden = true;
+  D = null;
+  G.mode = 'match';
+  openMap('fresh');
+}
+el.pracGrid.addEventListener('click', function(ev){
+  var b = ev.target.closest('.prac');
+  if (!b || G.state !== 'map') return;
+  startPractice(b.getAttribute('data-k'));
+});
+el.pracNext.addEventListener('click', function(){ if (G.mode === 'practice' && G.state === 'tutDone') startPractice(G.pracKind); });
+el.pracExit.addEventListener('click', function(){ if (G.mode === 'practice') exitPractice(); });
 el.tutBtn.addEventListener('click', function(){
   if (G.state === 'pickX' || G.state === 'pickO' || G.state === 'over') startTutorial();
 });
@@ -1495,6 +1883,8 @@ document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
 /* ---------- início ---------- */
 window.DEV3 = {LEVELS:LEVELS, TUTORIAL:TUTORIAL, simulate:simulate, solve:solve, aiPick:aiPick,
   state:function(){ return {G:G, D:D, P:P, paused:paused}; }};
+el.rivBot.innerHTML = RIVAL_SVG;
+applyPrefs();
 buildBoard(); updateScore(); drawTraces();
 if (P.tut) startMatch(); else startTutorial();
 requestAnimationFrame(frame);
