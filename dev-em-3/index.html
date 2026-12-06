@@ -123,6 +123,19 @@ body.paused *{animation-play-state:paused!important}
 .tile.hole em{color:var(--danger)}
 .tile.goal em{color:var(--flag)}
 .tile.stop::after{content:'';position:absolute;left:18%;right:18%;top:-6px;height:6px;border-radius:4px;background:var(--danger)}
+.star{position:absolute;left:calc(var(--tile) * var(--i) + var(--tile) * .2);bottom:calc(var(--tile) * 1.15);width:calc(var(--tile) * .6);height:calc(var(--tile) * .6);z-index:4;
+  filter:drop-shadow(0 0 6px #ffe06699);animation:starBob 1s ease-in-out infinite alternate;transition:transform .3s,opacity .3s}
+.star svg{width:100%;height:100%}
+.star.got{transform:translateY(-30px) scale(1.4);opacity:0;animation:none}
+.star.miss{animation:shake .4s;filter:drop-shadow(0 0 10px #ff4d6d)}
+@keyframes starBob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.tile.starry::before{background:linear-gradient(#ffe27a 0 17%,#2c9a62 17% 25%,#3b4275 25% 27%,#2a3060 27%,#20254a)}
+.tile.starry em{color:var(--flag)}
+.tile.spring::before{background:linear-gradient(#5ee7ff 0 17%,#1b8aa0 17% 25%,#3b4275 25% 27%,#2a3060 27%,#20254a)}
+.tile.spring .coil{position:absolute;left:14%;width:72%;top:calc(var(--tile) * -.32);height:calc(var(--tile) * .34);transform-origin:50% 100%}
+.tile.spring.boing .coil{animation:boing .45s ease-out}
+.tile.spring em{color:#5ee7ff}
+@keyframes boing{0%{transform:scaleY(.4)}40%{transform:scaleY(1.6)}100%{transform:scaleY(1)}}
 .flagpole{position:absolute;left:calc(var(--tile) * var(--i) + var(--tile) * .5);bottom:var(--tile);width:calc(var(--tile) * .8);height:calc(var(--tile) * 1.3);z-index:1}
 .flagpole svg{width:100%;height:100%;overflow:visible}
 .flagpole .cloth{transform-origin:7px 10px;animation:wave 1.2s ease-in-out infinite alternate}
@@ -327,6 +340,8 @@ var ROBOT_SVG =
  '<circle cx="21" cy="57" r="5.2" fill="#1b2a4a" stroke="#9fb7ff" stroke-width="2"/><circle cx="36" cy="57" r="5.2" fill="#1b2a4a" stroke="#9fb7ff" stroke-width="2"/>' +
  '</svg>';
 var RIVAL_SVG = '<svg viewBox="0 0 60 50"><line x1="30" y1="9" x2="30" y2="2" stroke="#ffc08a" stroke-width="3"/><circle cx="30" cy="3" r="3.4" fill="#ffd23f"/><rect x="6" y="9" width="48" height="34" rx="12" fill="#ff8a2a" stroke="#b4561a" stroke-width="2.5"/><rect x="14" y="16" width="32" height="20" rx="8" fill="#2a1406"/><circle cx="30" cy="26" r="6.5" fill="none" stroke="#ffb066" stroke-width="3"/></svg>';
+var STAR_SVG = '<svg viewBox="0 0 40 40"><path d="M20 2l5.3 11.6 12.7 1.4-9.5 8.6 2.7 12.5L20 29.7 8.8 36.1l2.7-12.5L2 15l12.7-1.4z" fill="#ffe066" stroke="#b88a00" stroke-width="2" stroke-linejoin="round"/></svg>';
+var SPRING_SVG = '<svg class="coil" viewBox="0 0 40 20" preserveAspectRatio="none"><path d="M4 18h32M8 18l24-4-24-4 24-4" stroke="#5ee7ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="0" width="32" height="4" rx="2" fill="#5ee7ff"/></svg>';
 var FLAG_SVG = '<svg viewBox="0 0 30 50"><rect x="5" y="2" width="3.2" height="48" rx="1.5" fill="#e8ecff"/><circle cx="6.6" cy="2.5" r="2.6" fill="#ffd23f"/><path class="cloth" d="M8 5L28 12L8 20Z" fill="#ffd23f" stroke="#b88a00" stroke-width="1.2"/></svg>';
 
 /* ================= fases ================= */
@@ -363,42 +378,100 @@ var LEVELS = [
   LV('c7', '..._.F',    3, WJ,  3),
   LV('c8', '.._.._F',   4, WJ,  4),
   LV('c9', '..._.._F',  4, WJ,  4),
-  // Tabuleiro 3 — estreia do Repetir 2× em percursos com ritmo regular
+  // Tabuleiro 3 — Repetir 2×: espaços no limite, só cabe quem usar a repetição
   LV('r1', '......F',   2, WJR, 0, {intro:'rep'}),
   LV('r2', '._._._F',   2, WJR, 1),
-  LV('r3', '..._._F',   2, WJR, 1),
-  LV('r4', '._....F',   2, WJR, 2),
-  LV('r5', '...._F',    3, WJR, 2),
-  LV('r6', '._...F',    3, WJR, 3),
-  LV('r7', '.._._._F',  3, WJR, 3),
-  LV('r8', '...._._F',  3, WJR, 4),
-  LV('r9', '.._...F',   4, WJR, 4),
-  // Tabuleiro 4 em diante — combinações longas e armadilhas para o Repetir
-  LV('x1', '._.._._F',  4, WJR, 1),
-  LV('x2', '._._.._F',  4, WJR, 1),
-  LV('x3', '._.._.F',   4, WJR, 2),
-  LV('x4', '.._._.F',   4, WJR, 2),
-  LV('x5', '.._..._F',  4, WJR, 3),
-  LV('x6', '._...._F',  4, WJR, 3),
-  LV('x7', '._.._..F',  4, WJR, 4),
-  LV('x8', '..._.._F',  4, WJR, 4),
+  LV('r3', '....._F',   2, WJR, 1),
+  LV('r4', '._..._F',   2, WJR, 2),
+  LV('r5', '..._..F',   2, WJR, 2),
+  LV('r6', '..._._.F',  3, WJR, 3),
+  LV('r7', '.._._..F',  3, WJR, 3),
+  LV('r8', '._..._.F',  3, WJR, 4),
+  LV('r9', '...._._F',  3, WJR, 4),
+  LV('rA', '.._..._.F', 4, WJR, 5),
+  LV('rB', '.._._...F', 4, WJR, 5),
+  // Tabuleiro 4 — estrela: precisa pisar nela, então o pulo nem sempre serve
+  LV('s0', '.*.F',      2, WJR, 0, {intro:'star'}),
+  LV('s1', '.*._F',     3, WJR, 1),
+  LV('s2', '._.*F',     3, WJR, 1),
+  LV('s3', '.**._F',    3, WJR, 2),
+  LV('s4', '...**F',    3, WJR, 2),
+  LV('s5', '.*.....F',  3, WJR, 3),
+  LV('s6', '....*..F',  3, WJR, 3),
+  LV('s7', '._.*._F',   4, WJR, 4),
+  LV('s8', '.*._.F',    4, WJR, 4),
+  LV('s9', '.*._._*_F', 4, WJR, 5),
+  LV('sA', '.*.*....F', 4, WJR, 5),
+  // Tabuleiro 5 — mola: o terreno mexe no robô, é preciso prever onde ele cai
+  LV('m0', '.^_.F',     2, WJR, 0, {intro:'spring'}),
+  LV('m1', '._^..F',    2, WJR, 1),
+  LV('m2', '.^.._F',    2, WJR, 1),
+  LV('m3', '._.^_F',    2, WJR, 2),
+  LV('m4', '.^_.^..F',  2, WJR, 2),
+  LV('m5', '..^.._.F',  3, WJR, 3),
+  LV('m6', '._..^F',    3, WJR, 3),
+  LV('m7', '.._^_.F',   3, WJR, 4),
+  LV('m8', '._^_.._F',  3, WJR, 4),
+  LV('m9', '..^._^_.F', 4, WJR, 5),
+  LV('mA', '._.._^..F', 4, WJR, 5),
+  // Tabuleiro 6 em diante — tudo junto: buraco, estrela, mola e Repetir
+  LV('k1', '.*^.._F',   3, WJR, 1),
+  LV('k2', '..^*^.F',   3, WJR, 1),
+  LV('k3', '.*^.*._F',  3, WJR, 2),
+  LV('k4', '.^..*.^F',  3, WJR, 2),
+  LV('k5', '._.^_.*F',  3, WJR, 3),
+  LV('k6', '._.*.^F',   4, WJR, 3),
+  LV('k7', '.^.*._.F',  4, WJR, 4),
+  LV('k8', '.^..^**_F', 4, WJR, 4),
+  LV('k9', '.**_..^F',  5, WJR, 5),
+  LV('kA', '.**^._.F',  5, WJR, 5),
+  LV('kB', '.._.^*.^F', 5, WJR, 5),
+  // Desafio (Tabuleiro 7 em diante) — combinações longas só com buracos
+  LV('x1', '._.._._F',  4, WJR, 3),
+  LV('x2', '._._.._F',  4, WJR, 3),
+  LV('x3', '.._._.F',   4, WJR, 4),
+  LV('x5', '.._..._F',  3, WJR, 4),
   LV('x9', '.._.._.F',  5, WJR, 5)
 ];
 function byId(id){ for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === id) return LEVELS[i]; return null; }
 function idsOf(prefix){ return LEVELS.filter(function(l){ return l.id.charAt(0) === prefix && l.d > 0; }).map(function(l){ return l.id; }); }
 /* Plano de cada tabuleiro: aberturas fixas e um grupo para o resto das disputas (até a 9ª casa). */
+function hardOf(prefix){ return LEVELS.filter(function(l){ return l.id.charAt(0) === prefix && l.d >= 3; }).map(function(l){ return l.id; }); }
 var PLANS = [
   {open:['a1','a2'], pool:idsOf('b')},
   {open:['c0'],      pool:idsOf('c')},
-  {open:['r1'],      pool:idsOf('r')},
-  {open:[],          pool:idsOf('x')},
-  {open:[],          pool:idsOf('x').concat(idsOf('r'))}
+  {open:['r1'],      pool:idsOf('r'), label:'Novidade: Repetir 2×. Os espaços estão no limite!'},
+  {open:['s0'],      pool:idsOf('s'), label:'Novidade: estrelas. Pise nelas antes da bandeira.'},
+  {open:['m0'],      pool:idsOf('m'), label:'Novidade: molas. Elas lançam o robô 2 casas.'},
+  {open:[],          pool:idsOf('k'), label:'Tudo junto: buracos, estrelas, molas e Repetir.'},
+  {open:[],          pool:idsOf('k').concat(hardOf('s'), hardOf('m'), hardOf('r'), idsOf('x')), label:'Modo desafio: o rival fica cada vez mais rápido.'}
 ];
 function planFor(n){ return PLANS[Math.min(n, PLANS.length) - 1]; }
 
 /* ================= simulação ================= */
+/* Terreno: "." piso · "_" buraco · "*" estrela (precisa pisar nela; pular por cima não pega)
+   "^" mola (ao pousar, lança o robô 2 casas para a frente) · "F" bandeira */
 function simulate(level, seq){
   var t = level.t, flag = t.length - 1, pos = 0, steps = [];
+  var need = t.split('*').length - 1, got = 0;
+  function move(cmd, to, i, iter, isRep){
+    for (;;){
+      var st = {cmd:cmd, from:pos, to:to, block:i, iter:iter};
+      steps.push(st);
+      if (to > flag){ st.res = 'off'; return {ok:false, reason:'off', block:i, steps:steps, pos:pos, cmd:cmd, over: cmd !== 'walk' && pos + 1 === flag}; }
+      var c = t.charAt(to);
+      if (c === '_'){ st.res = 'fall'; return {ok:false, reason:'fall', block:i, steps:steps, pos:to, cmd:cmd, rep:isRep}; }
+      pos = to;
+      if (c === '*'){ got++; st.star = to; }
+      if (c === 'F'){
+        if (got < need){ st.res = 'nostar'; return {ok:false, reason:'nostar', block:i, steps:steps, pos:pos, left: need - got}; }
+        st.res = 'flag'; return {ok:true, block:i, steps:steps, pos:pos};
+      }
+      st.res = 'ok';
+      if (c !== '^') return null;
+      cmd = 'spring'; to = pos + 2;           // a mola lança na hora
+    }
+  }
   for (var i = 0; i < seq.length; i++){
     var cmd = seq[i], times = 1;
     if (cmd === 'rep'){
@@ -407,17 +480,11 @@ function simulate(level, seq){
       cmd = prev; times = 2;
     }
     for (var k = 0; k < times; k++){
-      var to = pos + (cmd === 'walk' ? 1 : 2);
-      var st = {cmd:cmd, from:pos, to:to, block:i, iter: seq[i] === 'rep' ? k + 1 : 0};
-      steps.push(st);
-      if (to > flag){ st.res = 'off'; return {ok:false, reason:'off', block:i, steps:steps, pos:pos, cmd:cmd, over: cmd === 'jump' && pos + 1 === flag}; }
-      if (t.charAt(to) === '_'){ st.res = 'fall'; return {ok:false, reason:'fall', block:i, steps:steps, pos:to, cmd:cmd, rep: seq[i] === 'rep'}; }
-      pos = to;
-      if (pos === flag){ st.res = 'flag'; return {ok:true, block:i, steps:steps, pos:pos}; }
-      st.res = 'ok';
+      var r = move(cmd, pos + (cmd === 'walk' ? 1 : 2), i, seq[i] === 'rep' ? k + 1 : 0, seq[i] === 'rep');
+      if (r) return r;
     }
   }
-  return {ok:false, reason: seq.length ? 'short' : 'empty', block: seq.length - 1, steps:steps, pos:pos, missing: flag - pos};
+  return {ok:false, reason: seq.length ? 'short' : 'empty', block: seq.length - 1, steps:steps, pos:pos, missing: flag - pos, left: need - got};
 }
 function solve(level){
   var out = [], B = level.blocks;
@@ -439,7 +506,7 @@ function bestSolution(level){
 }
 
 /* ================= progresso salvo ================= */
-var DEF = {tut:false, best:0, board:0, level:0, boards:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
+var DEF = {starSeen:false, springSeen:false, tut:false, best:0, board:0, level:0, boards:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
 function load(){
   var p = {};
   try { p = JSON.parse(localStorage.getItem('devem3') || '{}') || {}; } catch(e){ p = {}; }
@@ -556,7 +623,7 @@ function startMatch(){
 function startPickX(){
   G.state = 'pickX';
   G.pickLeft = 3000;
-  setBoardMsg('<span class="tag" style="background:var(--x);color:#fff">SUA VEZ</span> Escolha a casa que quer disputar');
+  setBoardMsg('<span class="tag" style="background:var(--x);color:#fff">SUA VEZ</span> ' + (G.duelNo === 0 && G.plan.label ? G.plan.label : 'Escolha a casa que quer disputar'));
   showDuelCount();
   empties().forEach(function(i){ cells[i].classList.add('avail'); });
   el.pickBar.classList.add('on');
@@ -610,13 +677,16 @@ function pickLevel(){
 }
 function rivalTimeFor(level, isIntro){
   // Tabuleiros 1 e 2: o iniciante tem sempre os 6 s inteiros; a dificuldade vem do terreno
-  if (G.boardNo <= 2 || G.duelNo < 2 || isIntro) return TIME;
+  var b = G.boardNo;
+  if (b <= 2 || isIntro || G.duelNo < (b <= 4 ? 2 : 1)) return TIME;
   var r = G.results.slice(-2);
   if (r.length === 2 && r[0] === 'O' && r[1] === 'O') return TIME;  // folga depois de duas derrotas
-  // a partir do Tabuleiro 3 o rival acelera aos poucos, respeitando o tamanho da fase
-  var floor = {2:4200, 3:4700, 4:5100, 5:5500}[level.slots] || 4400;
-  var start = G.boardNo === 3 ? 6100 : G.boardNo === 4 ? 5800 : 5500;
-  var t = start - 150 * (G.duelNo - 1) + (Math.random() * 300 - 150);
+  // a partir do Tabuleiro 3 o rival acelera a cada disputa e a cada tabuleiro,
+  // sem passar de um piso que ainda dá para vencer pensando rápido
+  var floor = 1800 + 700 * level.slots;                  // 2 blocos: 3,2 s · 3: 3,9 s · 4: 4,6 s · 5: 5,3 s
+  var start = b === 3 ? 5900 : b === 4 ? 5600 : b === 5 ? 5300 : b === 6 ? 5000 : Math.max(4400, 5000 - 200 * (b - 6));
+  var step = 150 + 25 * (b - 3);
+  var t = start - step * (G.duelNo - 1) + (Math.random() * 300 - 150);
   return Math.min(TIME, Math.round(Math.max(floor, t) / 100) * 100);
 }
 
@@ -631,16 +701,23 @@ function levelTip(lv, isIntro){
   if (lv.tip) return lv.tip;
   if (isIntro && lv.intro === 'jump') return 'Buraco à frente! Pular avança 2 casas por cima dele.';
   if (lv.intro === 'rep' && isIntro) return 'Novo bloco: Repetir 2×';
-  var hole = lv.t.indexOf('_') >= 0;
-  return (hole ? 'Desvie dos buracos' : 'Leve o robô até a bandeira') + ' · até ' + lv.slots + ' blocos';
+  if (lv.intro === 'star' && isIntro) return 'NOVO: pise na estrela antes da bandeira. Pular por cima não pega!';
+  if (lv.intro === 'spring' && isIntro) return 'NOVO: a mola! Pousou nela, o robô é lançado 2 casas.';
+  var parts = [];
+  if (lv.t.indexOf('*') >= 0) parts.push('pegue a estrela');
+  if (lv.t.indexOf('^') >= 0) parts.push('cuidado com a mola');
+  if (!parts.length) parts.push(lv.t.indexOf('_') >= 0 ? 'desvie dos buracos' : 'leve o robô até a bandeira');
+  var txt = parts.join(', ');
+  return txt.charAt(0).toUpperCase() + txt.slice(1) + ' · ' + lv.slots + (lv.slots === 1 ? ' bloco' : ' blocos');
 }
 
 function startDuel(cell, chooser){
   var lv = pickLevel();
-  var isIntro = (lv.intro === 'jump' && !P.jumpSeen) || (lv.intro === 'rep' && !P.repeatSeen);
+  var SEEN = {jump:'jumpSeen', rep:'repeatSeen', star:'starSeen', spring:'springSeen'};
+  var isIntro = !!(lv.intro && !P[SEEN[lv.intro]]);
   var rival = rivalTimeFor(lv, isIntro);
-  D = {cell:cell, level:lv, seq:[], clock:0, rival:rival, resolved:false, timed:true, intro:isIntro, newBlock: isIntro ? lv.intro : null};
-  if (lv.intro === 'jump') P.jumpSeen = true;
+  D = {cell:cell, level:lv, seq:[], clock:0, rival:rival, resolved:false, timed:true, intro:isIntro, newBlock: isIntro && (lv.intro === 'jump' || lv.intro === 'rep') ? lv.intro : null};
+  if (lv.intro && lv.intro !== 'rep') P[SEEN[lv.intro]] = true;
   save();
   G.duelNo++;
   G.state = 'zoomIn';
@@ -728,10 +805,12 @@ function renderTrack(){
   var lv = D.level, t = lv.t, n = t.length, html = '';
   for (var i = 0; i < n; i++){
     var c = t.charAt(i);
-    var cls = c === '_' ? 'hole' : (c === 'F' ? 'floor goal' : 'floor');
+    var cls = c === '_' ? 'hole' : c === 'F' ? 'floor goal' : c === '^' ? 'floor spring' : c === '*' ? 'floor starry' : 'floor';
     html += '<div class="tile ' + cls + '" style="--i:' + i + '">' +
       (c === '.' && i > 0 ? '<span class="chev">›</span>' : '') +
+      (c === '^' ? SPRING_SVG : '') +
       (i > 0 ? '<em>' + i + '</em>' : '<em>início</em>') + '</div>';
+    if (c === '*') html += '<div class="star" data-i="' + i + '" style="--i:' + i + '">' + STAR_SVG + '</div>';
   }
   html += '<div class="flagpole" style="--i:' + (n - 1) + '">' + FLAG_SVG + '</div>';
   html += '<div id="robot" class="robot" style="--pos:0"><div id="bot" class="bot">' + ROBOT_SVG + '</div></div>';
@@ -750,13 +829,15 @@ function resetBot(){
   void e.robot.offsetWidth;
   e.robot.classList.remove('instant');
   var tiles = el.track.querySelectorAll('.tile');
-  for (var i = 0; i < tiles.length; i++) tiles[i].classList.remove('flash','stop');
+  for (var i = 0; i < tiles.length; i++) tiles[i].classList.remove('flash','stop','boing');
+  var stars = el.track.querySelectorAll('.star');
+  for (var j = 0; j < stars.length; j++) stars[j].classList.remove('got','miss');
 }
 function moveBot(to, cmd){
   var e = botEls(); if (!e.robot) return;
-  e.robot.classList.toggle('jumping', cmd === 'jump');
+  e.robot.classList.toggle('jumping', cmd !== 'walk');
   e.robot.style.setProperty('--pos', to);
-  botAnim(cmd === 'jump' ? 'hop' : 'walk');
+  botAnim(cmd !== 'walk' ? 'hop' : 'walk');
 }
 
 /* ---------- blocos ---------- */
@@ -836,14 +917,24 @@ function playSteps(res, onEnd){
     var s = res.steps[k++];
     highlight(s.block, s.iter);
     if (s.res === 'fall' || s.res === 'off') setFace('scared');
+    if (s.cmd === 'spring'){
+      var sp = el.track.querySelectorAll('.tile')[s.from];
+      if (sp){ sp.classList.remove('boing'); void sp.offsetWidth; sp.classList.add('boing'); }
+    }
     moveBot(s.to, s.cmd);
-    after(s.cmd === 'jump' ? 470 : 300, function(){
+    after(s.cmd === 'walk' ? 300 : 470, function(){
       if (my !== runId) return;
+      if (s.star != null){ var stEl = el.track.querySelector('.star[data-i="' + s.star + '"]'); if (stEl) stEl.classList.add('got'); }
       if (s.res === 'fall' || s.res === 'off'){
         botAnim('fall');
         var tile = el.track.querySelectorAll('.tile')[s.to];
         if (tile) tile.classList.add('flash');
         after(560, function(){ if (my === runId) onEnd(); });
+      } else if (s.res === 'nostar'){
+        setFace('huh'); botAnim('huh');
+        var miss = el.track.querySelectorAll('.star:not(.got)');
+        for (var q = 0; q < miss.length; q++) miss[q].classList.add('miss');
+        after(600, function(){ if (my === runId) onEnd(); });
       } else if (s.res === 'flag'){
         setFace('happy'); botAnim('cheer');
         after(520, function(){ if (my === runId) onEnd(); });
@@ -876,15 +967,19 @@ el.runBtn.addEventListener('click', onRun);
 function errorText(res){
   var n = res.block + 1, lv = D.level, canJump = lv.blocks.indexOf('jump') >= 0;
   switch (res.reason){
+    case 'nostar':
+      return 'Chegou sem ' + (res.left > 1 ? 'as estrelas' : 'a estrela') + '! Pise nela no caminho — pular por cima não pega.';
     case 'fall':
+      if (res.cmd === 'spring') return 'Bloco ' + n + ': o robô pisou na mola e ela o lançou no buraco. Desvie dela aqui.';
       if (res.cmd === 'walk')
         return 'Bloco ' + n + (res.rep ? ' (repetição)' : '') + ': você andou para o buraco. ' + (canJump ? 'Tente pular primeiro.' : '');
       return 'Bloco ' + n + (res.rep ? ' (repetição)' : '') + ': o pulo caiu no buraco. Pular avança 2 casas — tente Andar antes.';
     case 'off':
+      if (res.cmd === 'spring') return 'Bloco ' + n + ': a mola lançou o robô para fora da pista.';
       if (res.over) return 'Bloco ' + n + ': pulou por cima da bandeira! O robô precisa tocar nela.';
       return 'Bloco ' + n + ': passou da bandeira e saiu da pista. Use menos passos.';
     case 'short':
-      return 'O robô parou ' + (res.missing === 1 ? 'a 1 casa' : 'a ' + res.missing + ' casas') + ' da bandeira. Faltam passos.';
+      return 'O robô parou ' + (res.missing === 1 ? 'a 1 casa' : 'a ' + res.missing + ' casas') + ' da bandeira. Faltam passos.' + (res.left ? ' E ainda falta a estrela.' : '');
     case 'badrep':
       return 'Bloco ' + n + ': Repetir 2× precisa de um Andar ou Pular logo antes.';
   }
