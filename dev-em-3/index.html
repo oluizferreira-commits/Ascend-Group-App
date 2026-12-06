@@ -174,6 +174,8 @@ body.paused *{animation-play-state:paused!important}
 .cmd:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #0005}
 .cmd:disabled{opacity:.32;filter:grayscale(.7)}
 .cmd span{white-space:nowrap}
+.slots.many .block{flex-direction:column;gap:1px;font-size:12px}
+.slots.many .block svg{width:20px;height:20px}
 .cmds.three .cmd{flex-direction:column;gap:2px;font-size:15px}
 .cmds.three .cmd svg{width:22px;height:22px}
 .cmd .new{position:absolute;top:-9px;right:6px;background:var(--flag);color:#3a2b00;font-size:11px;font-weight:900;border-radius:7px;padding:2px 6px}
@@ -325,39 +327,50 @@ var FLAG_SVG = '<svg viewBox="0 0 30 50"><rect x="5" y="2" width="3.2" height="4
 
 /* ================= fases ================= */
 /* t: "." piso, "_" buraco, "F" bandeira (sempre a última casa). Robô começa na casa 0, virado para a direita. */
-function LV(id, t, slots, blocks, tiers, extra){
-  var o = {id:id, t:t, slots:slots, blocks:blocks, tiers:tiers};
+function LV(id, t, slots, blocks, d, extra){
+  var o = {id:id, t:t, slots:slots, blocks:blocks, d:d};
   if (extra) for (var k in extra) o[k] = extra[k];
   return o;
 }
 var W = ['walk'], WJ = ['walk','jump'], WJR = ['walk','jump','rep'];
-var TUTORIAL = LV('tut', '..F', 2, W, [], {tip:'Leve o robô até a bandeira'});
+var TUTORIAL = LV('tut', '..F', 2, W, 0, {tip:'Leve o robô até a bandeira'});
+/* Escada de dificuldade: d = nível. Cada disputa da partida sobe 1 nível.
+   Níveis com duas fases sorteiam entre elas, para variar entre partidas. */
 var LEVELS = [
-  // nível 0 — chão plano, só Andar
-  LV('f1', '..F',    2, W,   [0]),
-  LV('f2', '...F',   3, W,   [0]),
-  LV('f3', '....F',  4, W,   [0]),
-  // nível 1 — estreia do buraco e do Pular (ordem dos comandos)
-  LV('h1', '._.F',   2, WJ,  [1,2], {intro:'jump'}),
-  // nível 2 — buracos, 2 blocos
-  LV('h2', '.._F',   2, WJ,  [2]),
-  LV('h3', '._._F',  2, WJ,  [2]),
-  LV('h4', '..._F',  2, WJ,  [2]),
-  // nível 3 — buracos, 3 blocos
-  LV('h5', '.._.F',  3, WJ,  [3]),
-  LV('h6', '._.._F', 3, WJ,  [3]),
-  LV('h7', '.._._F', 3, WJ,  [3]),
-  LV('h8', '._..F',  3, WJ,  [3]),
-  // nível 4 — estreia do Repetir 2×
-  LV('r1', '......F', 2, WJR, [4,5], {intro:'rep'}),
-  // nível 5 — Repetir combinado
-  LV('r2', '._._._F',  2, WJR, [5]),
-  LV('r3', '.._._._F', 3, WJR, [5]),
-  LV('r4', '._...F',   3, WJR, [5]),
-  LV('r5', '...._F',   3, WJR, [5]),
-  LV('r6', '..._._F',  2, WJR, [5]),
-  LV('r7', '._....F',  3, WJR, [5])
+  // chão plano, só Andar
+  LV('f1', '...F',     3, W,   1),
+  LV('f2', '....F',    4, W,   2),
+  // estreia do buraco e do Pular (ordem dos comandos)
+  LV('h1', '._.F',     2, WJ,  3, {intro:'jump'}),
+  // buracos com 2 blocos
+  LV('h2', '.._F',     2, WJ,  4),
+  LV('h3', '._._F',    2, WJ,  4),
+  LV('h4', '..._F',    2, WJ,  5),
+  LV('h8', '._..F',    3, WJ,  5),
+  // buracos com 3 blocos
+  LV('h5', '.._.F',    3, WJ,  6),
+  LV('h6', '._.._F',   3, WJ,  6),
+  LV('h7', '.._._F',   3, WJ,  7),
+  LV('h9', '._._.F',   3, WJ,  7),
+  // buracos com 4 blocos
+  LV('x2', '.._.._F',  4, WJ,  8),
+  LV('x3', '..._.._F', 4, WJ,  8),
+  // estreia do Repetir 2×
+  LV('r1', '......F',  2, WJR, 9, {intro:'rep'}),
+  // Repetir combinado
+  LV('r2', '._._._F',  2, WJR, 10),
+  LV('r6', '..._._F',  2, WJR, 10),
+  LV('r7', '._....F',  3, WJR, 11),
+  LV('r4', '._...F',   3, WJR, 11),
+  LV('r5', '...._F',   3, WJR, 12),
+  LV('r3', '.._._._F', 3, WJR, 12),
+  // desafios finais: pista longa, mais blocos e armadilhas para o Repetir
+  LV('x1', '._.._._F', 4, WJR, 13),
+  LV('x4', '._._.._F', 4, WJR, 13),
+  LV('x6', '._.._..F', 4, WJR, 14),
+  LV('x5', '.._.._.F', 5, WJR, 14)
 ];
+var MAXD = 14;
 
 /* ================= simulação ================= */
 function simulate(level, seq){
@@ -402,7 +415,7 @@ function bestSolution(level){
 }
 
 /* ================= progresso salvo ================= */
-var DEF = {tut:false, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
+var DEF = {tut:false, best:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
 function load(){
   var p = {};
   try { p = JSON.parse(localStorage.getItem('devem3') || '{}') || {}; } catch(e){ p = {}; }
@@ -498,6 +511,7 @@ function startMatch(){
   G.mode = 'match';
   G.board = [null,null,null,null,null,null,null,null,null];
   G.duelNo = 0; G.used = {}; G.results = [];
+  G.startDiff = Math.max(1, Math.min(MAXD - 4, (P.best || 0) - 2));   // aquece 2 níveis abaixo do recorde
   D = null;
   buildBoard();
   el.winLine.innerHTML = '';
@@ -513,14 +527,14 @@ function startMatch(){
 function startPickX(){
   G.state = 'pickX';
   G.pickLeft = 3000;
-  setBoardMsg('<span class="tag" style="background:var(--x);color:#fff">SUA VEZ</span> Toque na casa que quer disputar');
+  setBoardMsg('<span class="tag" style="background:var(--x);color:#fff">SUA VEZ</span> Escolha uma casa · próxima: nível ' + nextDiff());
   empties().forEach(function(i){ cells[i].classList.add('avail'); });
   el.pickBar.classList.add('on');
   el.pickFill.style.width = '100%';
 }
 function startPickO(){
   G.state = 'pickO';
-  setBoardMsg('<span class="tag" style="background:var(--o);color:#2a1406">RIVAL</span> O robô está escolhendo uma casa…');
+  setBoardMsg('<span class="tag" style="background:var(--o);color:#2a1406">RIVAL</span> O robô está escolhendo · próxima: nível ' + nextDiff());
   after(800, function(){
     if (G.state !== 'pickO') return;
     var i = aiPick('O');
@@ -542,43 +556,37 @@ function chooseX(i){
 }
 
 /* ---------- escolha de fase ---------- */
-function targetTier(d){
-  if (!P.jumpSeen) return d === 0 ? 0 : 1;
-  if (!P.repeatSeen){
-    if (P.jumpUses >= 2 && d >= 3) return 4;
-    return d < 3 ? 2 : 3;
-  }
-  return [2,3,5,3,5,5,3,5,5][Math.min(d, 8)];
-}
-function usable(l){
-  if (l.blocks.indexOf('rep') >= 0 && !P.repeatSeen) return false;
-  if (l.blocks.indexOf('jump') >= 0 && !P.jumpSeen) return false;
-  if (l.tiers.length === 1 && l.tiers[0] === 0 && P.jumpSeen) return false;
-  return true;
-}
+function nextDiff(){ return Math.min(MAXD, G.startDiff + G.duelNo); }
 function pickLevel(){
-  var t = targetTier(G.duelNo);
-  var pool = LEVELS.filter(function(l){ return l.tiers.indexOf(t) >= 0 && !G.used[l.id]; });
+  var target = nextDiff();
+  var pool = LEVELS.filter(function(l){ return l.d === target && !G.used[l.id]; });
   if (!pool.length){
-    var rest = LEVELS.filter(function(l){ return !G.used[l.id] && usable(l); });
-    var dist = function(l){ return Math.min.apply(null, l.tiers.map(function(x){ return Math.abs(x - t); })); };
-    var best = Math.min.apply(null, rest.map(dist));
-    pool = rest.filter(function(l){ return dist(l) === best; });
+    // topo da escada: a fase mais difícil ainda não usada nesta partida
+    var rest = LEVELS.filter(function(l){ return !G.used[l.id] && l.d <= target; });
+    var top = Math.max.apply(null, rest.map(function(l){ return l.d; }));
+    pool = rest.filter(function(l){ return l.d === top; });
   }
-  if (!pool.length) pool = LEVELS.filter(usable);
-  var fresh = pool.filter(function(l){ return P.recent.indexOf(l.id) < 0; });
-  if (fresh.length) pool = fresh;
-  var lv = pool[Math.floor(Math.random() * pool.length)];
+  var lv = null;
+  // nunca mostrar um bloco antes da estreia dele
+  if (pool[0].blocks.indexOf('jump') >= 0 && !P.jumpSeen) lv = LEVELS.filter(function(l){ return l.id === 'h1'; })[0];
+  else if (pool[0].blocks.indexOf('rep') >= 0 && !P.repeatSeen) lv = LEVELS.filter(function(l){ return l.id === 'r1'; })[0];
+  if (!lv){
+    var fresh = pool.filter(function(l){ return P.recent.indexOf(l.id) < 0; });
+    if (fresh.length) pool = fresh;
+    lv = pool[Math.floor(Math.random() * pool.length)];
+  }
   G.used[lv.id] = true;
-  P.recent.push(lv.id); if (P.recent.length > 7) P.recent.shift();
+  P.recent.push(lv.id); if (P.recent.length > 8) P.recent.shift();
   return lv;
 }
 function rivalTimeFor(level, isIntro){
-  if (G.duelNo < 2 || isIntro) return TIME;               // primeiras disputas: 6 s cheios
+  if (G.duelNo < 2 || isIntro) return TIME;               // primeiras disputas e estreias: 6 s cheios
   var r = G.results.slice(-2);
   if (r.length === 2 && r[0] === 'O' && r[1] === 'O') return TIME;  // folga depois de duas derrotas
-  var base = level.slots >= 3 ? 4900 : 4400;
-  return Math.min(TIME, Math.round((base + Math.random() * 900) / 100) * 100);
+  // o rival fica um pouco mais rápido a cada disputa, mas respeita o tamanho da fase
+  var floor = {2:4200, 3:4700, 4:5100, 5:5500}[level.slots] || 4400;
+  var t = TIME - 250 * (G.duelNo - 1) + (Math.random() * 300 - 150);
+  return Math.min(TIME, Math.round(Math.max(floor, t) / 100) * 100);
 }
 
 /* ---------- disputa ---------- */
@@ -606,7 +614,7 @@ function startDuel(cell, chooser){
   G.duelNo++;
   G.state = 'zoomIn';
 
-  el.duelTitle.innerHTML = 'Disputa da casa ' + (cell + 1) + '<small>' + (chooser === 'X' ? 'Você escolheu' : 'O rival escolheu') + ' · disputa ' + G.duelNo + '</small>';
+  el.duelTitle.innerHTML = 'Nível ' + lv.d + ' <span style="color:var(--dim);font-weight:700">de ' + MAXD + '</span><small>Casa ' + (cell + 1) + ' · ' + (G.duelNo > 1 && lv.d > 1 ? 'subiu de nível ▲' : (chooser === 'X' ? 'você escolheu' : 'o rival escolheu')) + '</small>';
   el.skipTut.hidden = true;
   el.bars.hidden = false;
   el.tutCard.hidden = true;
@@ -735,6 +743,7 @@ function renderSlots(opts){
     }
   }
   el.slots.innerHTML = html;
+  el.slots.classList.toggle('many', n >= 4);
   el.runBtn.disabled = !(G.state === 'input');
 }
 function renderCmds(){
@@ -910,6 +919,7 @@ function resolveDuel(w, why){
   updateCmdState();
   highlight(null);
   var st = el.stamp, html;
+  if (w === 'X' && D.level.d > (P.best || 0)){ P.best = D.level.d; save(); }
   if (w === 'X'){
     html = X_SVG + '<h3 style="color:var(--x)">Casa sua!</h3><p>Você executou em <b>' + fmt(D.playerTime) + '</b>' +
       (D.rival < TIME ? ' · rival: <b>' + fmt(D.rival) + '</b>' : ' · limite: <b>6,0s</b>') + '</p>';
@@ -963,7 +973,7 @@ function endMatch(w, line){
   setBoardMsg(w === 'X' ? 'Três em linha! Você venceu.' : w === 'O' ? 'O robô fechou uma linha.' : 'Nenhuma linha completa.');
   after(700, function(){
     el.endTitle.textContent = w === 'X' ? 'Você venceu!' : w === 'O' ? 'O robô venceu!' : 'Deu velha!';
-    el.endSub.textContent = 'Partidas: você ' + P.wins + ' · robô ' + P.losses + ' · velhas ' + P.draws;
+    el.endSub.textContent = 'Recorde: nível ' + (P.best || 0) + ' de ' + MAXD + ' · partidas: você ' + P.wins + ' · robô ' + P.losses + ' · velhas ' + P.draws;
     el.endSheet.className = 'sheet' + (w === 'X' ? ' wx' : w === 'O' ? ' wo' : '');
     el.endSheet.hidden = false;
   });
