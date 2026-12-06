@@ -44,6 +44,9 @@ body.paused *{animation-play-state:paused!important}
 /* ---------- tabuleiro ---------- */
 #boardScreen{transform-origin:50% 50%;transition:transform .4s cubic-bezier(.3,.7,.2,1),opacity .4s}
 #boardScreen.zoomed{opacity:0;pointer-events:none}
+.btitle{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px}
+#boardTitle{font-size:26px;font-weight:900;letter-spacing:-.3px}
+#boardDuel{font-size:15px;font-weight:800;color:var(--dim)}
 .board-msg{margin-top:6px;min-height:54px;border-radius:16px;background:var(--panel);display:flex;align-items:center;justify-content:center;
   gap:10px;font-weight:800;font-size:17px;text-align:center;padding:8px 14px;line-height:1.2}
 .board-msg .tag{font-size:12px;font-weight:900;padding:3px 8px;border-radius:8px}
@@ -226,11 +229,12 @@ body.paused *{animation-play-state:paused!important}
   <header class="top">
     <div class="brand">Dev <b>em 3</b></div>
     <div class="spacer"></div>
-    <div class="score" aria-label="Placar de partidas">
+    <div class="score" aria-label="Tabuleiros vencidos nesta sessão">
       <span class="sx">✕ Você</span><b id="scoreX">0</b><span style="color:var(--dim)">×</span><b id="scoreO">0</b><span class="so">Robô ◯</span>
     </div>
     <button id="pauseBtn" class="icon-btn" aria-label="Pausar"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="#eef2ff"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="#eef2ff"/></svg></button>
   </header>
+  <div class="btitle"><span id="boardTitle">Tabuleiro 1</span><span id="boardDuel">Disputa 1</span></div>
   <div id="boardMsg" class="board-msg">Escolha uma casa</div>
   <div class="board-area">
     <div class="board-wrap">
@@ -334,43 +338,63 @@ function LV(id, t, slots, blocks, d, extra){
 }
 var W = ['walk'], WJ = ['walk','jump'], WJR = ['walk','jump','rep'];
 var TUTORIAL = LV('tut', '..F', 2, W, 0, {tip:'Leve o robô até a bandeira'});
-/* Escada de dificuldade: d = nível. Cada disputa da partida sobe 1 nível.
-   Níveis com duas fases sorteiam entre elas, para variar entre partidas. */
+/* Banco de percursos. d = ordem de dificuldade dentro do grupo (menor sai primeiro). */
 var LEVELS = [
-  // chão plano, só Andar
-  LV('f1', '...F',     3, W,   1),
-  LV('f2', '....F',    4, W,   2),
-  // estreia do buraco e do Pular (ordem dos comandos)
-  LV('h1', '._.F',     2, WJ,  3, {intro:'jump'}),
-  // buracos com 2 blocos
-  LV('h2', '.._F',     2, WJ,  4),
-  LV('h3', '._._F',    2, WJ,  4),
-  LV('h4', '..._F',    2, WJ,  5),
-  LV('h8', '._..F',    3, WJ,  5),
-  // buracos com 3 blocos
-  LV('h5', '.._.F',    3, WJ,  6),
-  LV('h6', '._.._F',   3, WJ,  6),
-  LV('h7', '.._._F',   3, WJ,  7),
-  LV('h9', '._._.F',   3, WJ,  7),
-  // buracos com 4 blocos
-  LV('x2', '.._.._F',  4, WJ,  8),
-  LV('x3', '..._.._F', 4, WJ,  8),
-  // estreia do Repetir 2×
-  LV('r1', '......F',  2, WJR, 9, {intro:'rep'}),
-  // Repetir combinado
-  LV('r2', '._._._F',  2, WJR, 10),
-  LV('r6', '..._._F',  2, WJR, 10),
-  LV('r7', '._....F',  3, WJR, 11),
-  LV('r4', '._...F',   3, WJR, 11),
-  LV('r5', '...._F',   3, WJR, 12),
-  LV('r3', '.._._._F', 3, WJR, 12),
-  // desafios finais: pista longa, mais blocos e armadilhas para o Repetir
-  LV('x1', '._.._._F', 4, WJR, 13),
-  LV('x4', '._._.._F', 4, WJR, 13),
-  LV('x6', '._.._..F', 4, WJR, 14),
-  LV('x5', '.._.._.F', 5, WJR, 14)
+  // Tabuleiro 1 — abertura fixa: chão plano, depois o primeiro salto
+  LV('a1', '...F',      3, W,   1, {tip:'Encaixe 3 blocos Andar e aperte Executar'}),
+  LV('a2', '._.F',      2, WJ,  2, {intro:'jump', tip:'Buraco na casa 1! Pular avança 2 casas, por cima dele.'}),
+  // Tabuleiro 1 — buraco logo à frente ou chão livre: o pulo vem primeiro
+  LV('b1', '..F',       1, WJ,  1),
+  LV('b2', '....F',     2, WJ,  1),
+  LV('b3', '._._F',     2, WJ,  2),
+  LV('b4', '._..F',     3, WJ,  2),
+  LV('b5', '.....F',    3, WJ,  3),
+  LV('b6', '._...F',    3, WJ,  3),
+  LV('b7', '._._.F',    3, WJ,  4),
+  LV('b8', '._._._F',   3, WJ,  4),
+  // Tabuleiro 2 — o buraco muda de lugar: ler o terreno antes de montar
+  LV('c0', '.._F',      2, WJ,  0, {tip:'Agora o buraco está na casa 2. Onde o pulo precisa começar?'}),
+  LV('c1', '..._F',     2, WJ,  1),
+  LV('c2', '.._.F',     3, WJ,  1),
+  LV('c3', '.._._F',    3, WJ,  2),
+  LV('c4', '...._F',    3, WJ,  2),
+  LV('c5', '._.._F',    3, WJ,  3),
+  LV('c6', '.._..F',    3, WJ,  3),
+  LV('c7', '..._.F',    3, WJ,  3),
+  LV('c8', '.._.._F',   4, WJ,  4),
+  LV('c9', '..._.._F',  4, WJ,  4),
+  // Tabuleiro 3 — estreia do Repetir 2× em percursos com ritmo regular
+  LV('r1', '......F',   2, WJR, 0, {intro:'rep'}),
+  LV('r2', '._._._F',   2, WJR, 1),
+  LV('r3', '..._._F',   2, WJR, 1),
+  LV('r4', '._....F',   2, WJR, 2),
+  LV('r5', '...._F',    3, WJR, 2),
+  LV('r6', '._...F',    3, WJR, 3),
+  LV('r7', '.._._._F',  3, WJR, 3),
+  LV('r8', '...._._F',  3, WJR, 4),
+  LV('r9', '.._...F',   4, WJR, 4),
+  // Tabuleiro 4 em diante — combinações longas e armadilhas para o Repetir
+  LV('x1', '._.._._F',  4, WJR, 1),
+  LV('x2', '._._.._F',  4, WJR, 1),
+  LV('x3', '._.._.F',   4, WJR, 2),
+  LV('x4', '.._._.F',   4, WJR, 2),
+  LV('x5', '.._..._F',  4, WJR, 3),
+  LV('x6', '._...._F',  4, WJR, 3),
+  LV('x7', '._.._..F',  4, WJR, 4),
+  LV('x8', '..._.._F',  4, WJR, 4),
+  LV('x9', '.._.._.F',  5, WJR, 5)
 ];
-var MAXD = 14;
+function byId(id){ for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === id) return LEVELS[i]; return null; }
+function idsOf(prefix){ return LEVELS.filter(function(l){ return l.id.charAt(0) === prefix && l.d > 0; }).map(function(l){ return l.id; }); }
+/* Plano de cada tabuleiro: aberturas fixas e um grupo para o resto das disputas (até a 9ª casa). */
+var PLANS = [
+  {open:['a1','a2'], pool:idsOf('b')},
+  {open:['c0'],      pool:idsOf('c')},
+  {open:['r1'],      pool:idsOf('r')},
+  {open:[],          pool:idsOf('x')},
+  {open:[],          pool:idsOf('x').concat(idsOf('r'))}
+];
+function planFor(n){ return PLANS[Math.min(n, PLANS.length) - 1]; }
 
 /* ================= simulação ================= */
 function simulate(level, seq){
@@ -415,7 +439,7 @@ function bestSolution(level){
 }
 
 /* ================= progresso salvo ================= */
-var DEF = {tut:false, best:0, level:0, boards:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
+var DEF = {tut:false, best:0, board:0, level:0, boards:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
 function load(){
   var p = {};
   try { p = JSON.parse(localStorage.getItem('devem3') || '{}') || {}; } catch(e){ p = {}; }
@@ -423,6 +447,8 @@ function load(){
   return o;
 }
 var P = load();
+if (!P.board) P.board = P.level > 3 ? Math.min(4, 1 + (P.boards || 0)) : 1;   // migra o progresso da versão anterior
+var S = {x:0, o:0, d:0};   // placar da sessão (tabuleiros), preservado entre grades
 function save(){ try { localStorage.setItem('devem3', JSON.stringify(P)); } catch(e){} }
 
 /* ================= relógio do jogo (pausável) ================= */
@@ -456,7 +482,7 @@ var runId = 0;     // invalida animações antigas
 var cells = [];
 
 var el = {};
-['boardScreen','duelScreen','board','boardMsg','pickBar','pickFill','winLine','scoreX','scoreO','pauseBtn','pauseBtn2','tutBtn',
+['boardScreen','duelScreen','board','boardMsg','boardTitle','boardDuel','pickBar','pickFill','winLine','scoreX','scoreO','pauseBtn','pauseBtn2','tutBtn',
  'duelTitle','skipTut','bars','youRow','youFill','youTime','rivFill','rivTxt','msg','stage','track','controls','slots','cmds',
  'runBtn','demoSkip','stamp','tutCard','tutGo','endSheet','endTitle','endSub','againBtn','pauseOv','resumeBtn'].forEach(function(id){ el[id] = $(id); });
 
@@ -474,7 +500,7 @@ function buildBoard(){
     cells.push(b);
   }
 }
-function updateScore(){ el.scoreX.textContent = P.wins; el.scoreO.textContent = P.losses; }
+function updateScore(){ el.scoreX.textContent = S.x; el.scoreO.textContent = S.o; }
 function setBoardMsg(html){ el.boardMsg.innerHTML = html; }
 function empties(){ var r = []; for (var i = 0; i < 9; i++) if (!G.board[i]) r.push(i); return r; }
 
@@ -510,13 +536,15 @@ function startMatch(){
   clearTimers(); runId++;
   G.mode = 'match';
   G.board = [null,null,null,null,null,null,null,null,null];
-  G.duelNo = 0; G.used = {}; G.results = [];
-  // cada tabuleiro começa no nível em que o anterior parou
-  G.startDiff = Math.max(1, Math.min(MAXD, P.level || P.best || 1));
+  G.duelNo = 0; G.used = {}; G.results = [];   // contador de disputas e fases zeram a cada grade
+  G.boardNo = P.board || 1;                      // o número só sobe quando você fecha três X
+  G.plan = planFor(G.boardNo);
+  el.boardTitle.textContent = 'Tabuleiro ' + G.boardNo;
   D = null;
   buildBoard();
   el.winLine.innerHTML = '';
   el.endSheet.hidden = true;
+  el.pickBar.classList.remove('on');
   el.duelScreen.hidden = true;
   el.boardScreen.hidden = false;
   el.boardScreen.classList.remove('zoomed');
@@ -528,14 +556,16 @@ function startMatch(){
 function startPickX(){
   G.state = 'pickX';
   G.pickLeft = 3000;
-  setBoardMsg('<span class="tag" style="background:var(--x);color:#fff">SUA VEZ</span> ' + boardLabel() + ' · escolha uma casa');
+  setBoardMsg('<span class="tag" style="background:var(--x);color:#fff">SUA VEZ</span> Escolha a casa que quer disputar');
+  showDuelCount();
   empties().forEach(function(i){ cells[i].classList.add('avail'); });
   el.pickBar.classList.add('on');
   el.pickFill.style.width = '100%';
 }
 function startPickO(){
   G.state = 'pickO';
-  setBoardMsg('<span class="tag" style="background:var(--o);color:#2a1406">RIVAL</span> ' + boardLabel() + ' · o robô escolhe');
+  setBoardMsg('<span class="tag" style="background:var(--o);color:#2a1406">RIVAL</span> O robô está escolhendo uma casa…');
+  showDuelCount();
   after(800, function(){
     if (G.state !== 'pickO') return;
     var i = aiPick('O');
@@ -557,29 +587,21 @@ function chooseX(i){
 }
 
 /* ---------- escolha de fase ---------- */
-function nextDiff(){ return Math.min(MAXD, G.startDiff + G.duelNo); }
-function boardLabel(){ return 'Tabuleiro ' + ((P.boards || 0) + 1) + ' · próxima: nível ' + nextDiff(); }
+function showDuelCount(){ el.boardDuel.textContent = 'Disputa ' + (G.duelNo + 1); }
 function pickLevel(){
-  var target = nextDiff();
-  var pool = LEVELS.filter(function(l){ return l.d === target && !G.used[l.id]; });
-  if (!pool.length){
-    // topo da escada: a fase mais difícil ainda não usada nesta partida
-    // topo da escada: fases difíceis ainda não usadas; se acabarem, repete as do topo (nunca a mesma em seguida)
-    var rest = LEVELS.filter(function(l){ return !G.used[l.id] && l.d <= target && l.d >= target - 2; });
-    if (!rest.length) rest = LEVELS.filter(function(l){ return l.d >= target - 1 && l.d <= target && l.id !== G.lastId; });
-    var top = Math.max.apply(null, rest.map(function(l){ return l.d; }));
-    pool = rest.filter(function(l){ return l.d === top; });
-  }
-  var lv = null;
-  // nunca mostrar um bloco antes da estreia dele
-  if (pool[0].blocks.indexOf('jump') >= 0 && !P.jumpSeen) lv = LEVELS.filter(function(l){ return l.id === 'h1'; })[0];
-  else if (pool[0].blocks.indexOf('rep') >= 0 && !P.repeatSeen) lv = LEVELS.filter(function(l){ return l.id === 'r1'; })[0];
+  var plan = G.plan, m = G.duelNo, lv = null;
+  if (m < plan.open.length) lv = byId(plan.open[m]);      // aberturas fixas, qualquer que seja a casa
   if (!lv){
-    var notLast = pool.filter(function(l){ return l.id !== G.lastId; });
-    if (notLast.length) pool = notLast;
-    var fresh = pool.filter(function(l){ return P.recent.indexOf(l.id) < 0; });
-    if (fresh.length) pool = fresh;
-    lv = pool[Math.floor(Math.random() * pool.length)];
+    var pool = plan.pool.map(byId).filter(function(l){ return !G.used[l.id]; });
+    if (!pool.length) pool = plan.pool.map(byId).filter(function(l){ return l.id !== G.lastId; });
+    pool.sort(function(a, b){ return a.d - b.d; });
+    // a dificuldade sobe dentro da grade: sorteia entre os 2 percursos mais fáceis que ainda não saíram
+    var next = pool.slice(0, 2);
+    var notLast = next.filter(function(l){ return l.id !== G.lastId; });
+    if (notLast.length) next = notLast;
+    var fresh = next.filter(function(l){ return P.recent.indexOf(l.id) < 0; });
+    if (fresh.length) next = fresh;
+    lv = next[Math.floor(Math.random() * next.length)];
   }
   G.used[lv.id] = true;
   G.lastId = lv.id;
@@ -587,12 +609,14 @@ function pickLevel(){
   return lv;
 }
 function rivalTimeFor(level, isIntro){
-  if (G.duelNo < 2 || isIntro) return TIME;               // primeiras disputas e estreias: 6 s cheios
+  // Tabuleiros 1 e 2: o iniciante tem sempre os 6 s inteiros; a dificuldade vem do terreno
+  if (G.boardNo <= 2 || G.duelNo < 2 || isIntro) return TIME;
   var r = G.results.slice(-2);
   if (r.length === 2 && r[0] === 'O' && r[1] === 'O') return TIME;  // folga depois de duas derrotas
-  // o rival fica um pouco mais rápido a cada disputa, mas respeita o tamanho da fase
+  // a partir do Tabuleiro 3 o rival acelera aos poucos, respeitando o tamanho da fase
   var floor = {2:4200, 3:4700, 4:5100, 5:5500}[level.slots] || 4400;
-  var t = TIME - 250 * (G.duelNo - 1) + (Math.random() * 300 - 150);
+  var start = G.boardNo === 3 ? 6100 : G.boardNo === 4 ? 5800 : 5500;
+  var t = start - 150 * (G.duelNo - 1) + (Math.random() * 300 - 150);
   return Math.min(TIME, Math.round(Math.max(floor, t) / 100) * 100);
 }
 
@@ -621,7 +645,7 @@ function startDuel(cell, chooser){
   G.duelNo++;
   G.state = 'zoomIn';
 
-  el.duelTitle.innerHTML = 'Nível ' + lv.d + ' <span style="color:var(--dim);font-weight:700">de ' + MAXD + '</span><small>Casa ' + (cell + 1) + ' · ' + (G.duelNo > 1 && lv.d > 1 ? 'subiu de nível ▲' : (chooser === 'X' ? 'você escolheu' : 'o rival escolheu')) + '</small>';
+  el.duelTitle.innerHTML = 'Tabuleiro ' + G.boardNo + ' · Disputa ' + G.duelNo + '<small>Casa ' + (cell + 1) + ' · ' + (chooser === 'X' ? 'você escolheu' : 'o rival escolheu') + '</small>';
   el.skipTut.hidden = true;
   el.bars.hidden = false;
   el.tutCard.hidden = true;
@@ -926,7 +950,6 @@ function resolveDuel(w, why){
   updateCmdState();
   highlight(null);
   var st = el.stamp, html;
-  if (w === 'X' && D.level.d > (P.best || 0)){ P.best = D.level.d; save(); }
   if (w === 'X'){
     html = X_SVG + '<h3 style="color:var(--x)">Casa sua!</h3><p>Você executou em <b>' + fmt(D.playerTime) + '</b>' +
       (D.rival < TIME ? ' · rival: <b>' + fmt(D.rival) + '</b>' : ' · limite: <b>6,0s</b>') + '</p>';
@@ -975,23 +998,26 @@ function endMatch(w, line){
     var dx = (b[0] - a[0]) * 0.18, dy = (b[1] - a[1]) * 0.18;
     el.winLine.innerHTML = '<line x1="' + (a[0] - dx) + '" y1="' + (a[1] - dy) + '" x2="' + (b[0] + dx) + '" y2="' + (b[1] + dy) + '" stroke="' + (w === 'X' ? '#3b9cff' : '#ff8a2a') + '"/>';
   }
-  if (w === 'X') P.wins++; else if (w === 'O') P.losses++; else P.draws++;
-  var from = G.startDiff;
-  if (w === 'X'){ P.level = nextDiff(); P.boards = (P.boards || 0) + 1; }   // conquistou: o próximo tabuleiro continua a subida
-  else P.level = from;                                                     // perdeu ou deu velha: repete o tabuleiro no mesmo nível
+  if (w === 'X'){ P.wins++; S.x++; } else if (w === 'O'){ P.losses++; S.o++; } else { P.draws++; S.d++; }
+  var done = G.boardNo;
+  if (w === 'X'){ P.board = done + 1; P.best = Math.max(P.best || 0, done); }   // fechou três X: libera o próximo tabuleiro
   save(); updateScore();
   setBoardMsg(w === 'X' ? 'Três em linha! Você venceu.' : w === 'O' ? 'O robô fechou uma linha.' : 'Nenhuma linha completa.');
   after(700, function(){
-    el.endTitle.textContent = w === 'X' ? 'Você venceu!' : w === 'O' ? 'O robô venceu!' : 'Deu velha!';
-    el.endSub.textContent = (w === 'X'
-      ? 'Tabuleiro ' + P.boards + ' conquistado! O próximo começa no nível ' + P.level + (P.level >= MAXD ? ' (máximo)' : '') + '.'
-      : 'Tente de novo a partir do nível ' + P.level + '.') + ' Recorde: nível ' + (P.best || 0) + ' de ' + MAXD + '.';
-    el.againBtn.textContent = w === 'X' ? 'Próximo tabuleiro ▶' : 'Jogar de novo';
+    el.endTitle.textContent = w === 'X' ? 'Tabuleiro ' + done + ' concluído' : w === 'O' ? 'O robô venceu' : 'Deu velha!';
+    el.endSub.textContent = w === 'X'
+      ? 'Você fechou três X em ' + G.duelNo + ' disputas.'
+      : (w === 'O' ? 'Ele fechou uma linha.' : 'Ninguém fechou uma linha.') + ' Jogue o Tabuleiro ' + done + ' de novo.';
+    el.againBtn.textContent = w === 'X' ? 'Jogar tabuleiro ' + (done + 1) : 'Tentar novamente';
     el.endSheet.className = 'sheet' + (w === 'X' ? ' wx' : w === 'O' ? ' wo' : '');
     el.endSheet.hidden = false;
   });
 }
-el.againBtn.addEventListener('click', function(){ if (G.state === 'over') startMatch(); });
+el.againBtn.addEventListener('click', function(){
+  if (G.state !== 'over' || el.endSheet.hidden) return;   // dois toques rápidos avançam uma vez só
+  G.state = 'starting';
+  startMatch();
+});
 
 /* ---------- demonstração do Repetir ---------- */
 function runDemo(){
