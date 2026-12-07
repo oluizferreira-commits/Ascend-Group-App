@@ -164,6 +164,7 @@ body.paused *{animation-play-state:paused!important}
 .bar-row{display:grid;grid-template-columns:84px 1fr 62px;align-items:center;gap:10px;font-size:15px;font-weight:850;padding:6px 2px;border-bottom:1px solid #1f2b3c}
 .bar-row .who{display:flex;align-items:center;gap:7px}
 .bar-row .who svg{width:20px;height:20px;flex:none}
+.bar-row .who .ic{display:flex;flex:none}
 .bar-row.you .who{color:var(--x)} .bar-row.riv .who{color:var(--o)}
 .bar-row .val{text-align:right;font-variant-numeric:tabular-nums}
 .bar{height:14px;border-radius:8px;background:#0b121c;border:1px solid #26344a;overflow:hidden}
@@ -441,7 +442,7 @@ body.cb .bar-row.you.low .bar i{background:repeating-linear-gradient(90deg,#ff4d
 body.cb .block.bad{outline-style:dashed}
 body.cb .msg.err{border-style:dashed;border-width:2.5px}
 body.cb #winLine line.wo{stroke-width:12}
-body.cb .cell.mo .mark svg circle{stroke-width:18}
+body.cb .cell .mark svg circle{stroke-width:18}
 @media (prefers-reduced-motion:reduce){.rivbot.near{animation:none}#confetti{display:none}}
 
 
@@ -467,6 +468,19 @@ body.cb .cell.mo .mark svg circle{stroke-width:18}
 .bottom-card ol b{color:#fff}
 @media (max-height:640px){.bottom-card p,.bottom-card ol{font-size:14px}.bottom-card h3{font-size:19px;margin-bottom:10px}}
 @media (prefers-reduced-motion:reduce){.coach::after{animation:none}}
+
+
+/* ---------- escolha do símbolo ---------- */
+.markpick{display:flex;gap:10px;margin:0 0 14px}
+.mk{flex:1;height:64px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:17px;color:#c9d2ec;
+  background:#0c131d;border:2px solid #26344a;box-shadow:0 3px 0 #05080d}
+.mk svg{width:30px;height:30px}
+.mk[aria-checked="true"]{border-color:var(--x);color:#fff;background:#10213a;box-shadow:0 0 12px #3b9cff66,0 3px 0 #05080d}
+.mk:active{transform:translateY(2px)}
+.opt.optmark{cursor:default}
+.opt.optmark .markpick{margin:0;flex:none;width:150px}
+.opt.optmark .mk{height:46px;font-size:15px}
+.opt.optmark .mk svg{width:22px;height:22px}
 
 @media (prefers-reduced-motion:reduce){
   .cell.zap,.cell .ring,#winLine line,.cell.avail{animation:none!important}
@@ -545,7 +559,7 @@ body.cb .cell.mo .mark svg circle{stroke-width:18}
   <header class="brandbar" aria-label="Dev em 3"><i class="screw l"></i><i class="slash l"></i><div class="brand"><i>‹</i>Dev em <b>3</b><i>›</i></div><i class="slash r"></i><i class="screw r"></i></header>
   <div class="top">
     <div class="score" aria-label="Tabuleiros vencidos nesta sessão">
-      <span class="sx">✕ Você</span><span class="num"><b id="scoreX">0</b><span class="vs">×</span><b id="scoreO">0</b></span><span class="so">Robô ◯</span>
+      <span class="sx" id="scoreMe">✕ Você</span><span class="num"><b id="scoreX">0</b><span class="vs">×</span><b id="scoreO">0</b></span><span class="so" id="scoreRiv">Robô ◯</span>
     </div>
     <button id="pauseBtn" class="icon-btn" aria-label="Pausar"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="#eef2ff"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="#eef2ff"/></svg></button>
   </div>
@@ -574,11 +588,11 @@ body.cb .cell.mo .mark svg circle{stroke-width:18}
   </header>
   <div id="bars" class="bars">
     <div id="youRow" class="bar-row you">
-      <span class="who"><svg viewBox="0 0 100 100"><path d="M25 25L75 75M75 25L25 75" stroke="#3b9cff" stroke-width="16" stroke-linecap="round"/></svg>Você</span>
+      <span class="who"><i id="whoMe" class="ic"></i>Você</span>
       <div class="bar"><i id="youFill"></i></div><span id="youTime" class="val">6,0&nbsp;s</span>
     </div>
     <div class="bar-row riv">
-      <span class="who"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="none" stroke="#ff8a2a" stroke-width="16"/></svg>Rival</span>
+      <span class="who"><i id="whoRiv" class="ic"></i>Rival</span>
       <div class="bar"><i id="rivFill"></i><span id="rivBot" class="rivbot" aria-hidden="true"></span></div><span id="rivTxt" class="val">pronto</span>
     </div>
   </div>
@@ -613,6 +627,7 @@ body.cb .cell.mo .mark svg circle{stroke-width:18}
     </div>
     <h3 class="maph">Ajustes</h3>
     <div class="opts">
+      <div class="opt optmark"><span>Seu símbolo<small>Você é sempre o azul; o rival, o laranja</small></span><div class="markpick" data-pick="map"></div></div>
       <button id="optSound" class="opt" role="switch" aria-checked="true"><span>Som e vibração<small>Efeitos sonoros e vibração curta nos erros</small></span><i class="sw"></i></button>
       <button id="optBig" class="opt" role="switch" aria-checked="false"><span>Botões grandes<small>Comandos e encaixes maiores, bons para dedos pequenos</small></span><i class="sw"></i></button>
       <button id="optCb" class="opt" role="switch" aria-checked="false"><span>Modo daltônico<small>Buracos, erros e marcas ganham formas e padrões</small></span><i class="sw"></i></button>
@@ -658,6 +673,16 @@ var ICON = {
   rep:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/></svg>'
 };
 var LABEL = {walk:'Andar', jump:'Pular', rep:'Repetir 2×'};
+/* Internamente 'X' é sempre você e 'O' é sempre o rival; o desenho segue o símbolo escolhido (P.mark) */
+function symSVG(sym, color, anim, w){
+  w = w || 15;
+  var d = anim ? 'draw' : '';
+  if (sym === 'X') return '<svg viewBox="0 0 100 100"><path class="' + d + '" d="M22 22L78 78" stroke="' + color + '" stroke-width="' + w + '" stroke-linecap="round" fill="none"/><path class="' + d + (anim ? ' draw2' : '') + '" d="M78 22L22 78" stroke="' + color + '" stroke-width="' + w + '" stroke-linecap="round" fill="none"/></svg>';
+  return '<svg viewBox="0 0 100 100"><circle class="' + d + '" cx="50" cy="50" r="28" stroke="' + color + '" stroke-width="' + w + '" fill="none" transform="rotate(-90 50 50)"/></svg>';
+}
+function symOf(role){ var me = P.mark === 'O' ? 'O' : 'X'; return role === 'X' ? me : (me === 'X' ? 'O' : 'X'); }
+function markSVG(role, anim){ return symSVG(symOf(role), role === 'X' ? '#3b9cff' : '#ff8a2a', anim !== false); }
+function symChar(role){ return symOf(role) === 'X' ? '✕' : '◯'; }
 var X_SVG = '<svg viewBox="0 0 100 100"><path class="draw" d="M22 22L78 78" stroke="#3b9cff" stroke-width="15" stroke-linecap="round" fill="none"/><path class="draw draw2" d="M78 22L22 78" stroke="#3b9cff" stroke-width="15" stroke-linecap="round" fill="none"/></svg>';
 var O_SVG = '<svg viewBox="0 0 100 100"><circle class="draw" cx="50" cy="50" r="28" stroke="#ff8a2a" stroke-width="15" fill="none" transform="rotate(-90 50 50)"/></svg>';
 var ROBOT_SVG =
@@ -701,15 +726,16 @@ var LESSONS = [
    sol: ['jump', 'rep'],
    done: '<span class="step">LIÇÃO 3 CONCLUÍDA</span><h3>Você programou um laço!</h3><p>Pular + Repetir 2× = <b>3 pulos = 6 casas</b>. Quando faltar espaço para os blocos, pense em <b>repetir</b>.</p>'}
 ];
-var TUT_INTRO = '<span class="step">TREINO · 3 LIÇÕES RÁPIDAS</span><h3>Bem-vindo ao Dev em 3!</h3>' +
-  '<p>Você é o <b class="cx">X azul</b> e joga o jogo da velha contra o <b class="co">robô O laranja</b>. ' +
-  'Cada casa é uma corrida: <b>programe o seu robô</b> com blocos até a bandeira antes do rival.</p>' +
-  '<p>Aqui não tem relógio. Vamos aprender os 3 blocos: <b>Andar</b>, <b>Pular</b> e <b>Repetir 2×</b>.</p>';
-var TUT_RULES = '<span class="step">COMO É A DISPUTA</span><h3>Agora é pra valer</h3><ol>' +
+function tutIntro(){ return '<span class="step">TREINO · 3 LIÇÕES RÁPIDAS</span><h3>Bem-vindo ao Dev em 3!</h3>' +
+  '<p>Você joga o jogo da velha em <b class="cx">azul</b> contra o <b class="co">robô laranja</b>. Escolha o seu símbolo:</p>' +
+  '<div class="markpick" data-pick="tut"></div>' +
+  '<p>Cada casa é uma corrida: <b>programe o seu robô</b> com blocos até a bandeira antes do rival.</p>' +
+  '<p>Aqui não tem relógio. Vamos aprender os 3 blocos: <b>Andar</b>, <b>Pular</b> e <b>Repetir 2×</b>.</p>'; }
+function tutRules(){ return '<span class="step">COMO É A DISPUTA</span><h3>Agora é pra valer</h3><ol>' +
   '<li>Toque numa <b>casa do tabuleiro</b> para disputá-la (você tem 3 s para escolher).</li>' +
   '<li>Monte a sequência e toque em <b>Executar</b> em até <b>6 s</b>. A barra laranja mostra o rival quase terminando.</li>' +
   '<li>Chegou primeiro na bandeira? <b>A casa é sua.</b> Errou? Corrija e execute de novo, o relógio segue.</li>' +
-  '<li>Feche <b>3 X em linha</b> para vencer o tabuleiro. O próximo fica mais difícil.</li></ol>';
+  '<li>Feche <b>3 ' + symOf('X') + ' em linha</b> para vencer o tabuleiro. O próximo fica mais difícil.</li></ol>'; }
 /* Banco de percursos. d = ordem de dificuldade dentro do grupo (menor sai primeiro). */
 var LEVELS = [
   // Tabuleiro 1 — abertura fixa: chão plano, depois o primeiro salto
@@ -863,7 +889,7 @@ function bestSolution(level){
 }
 
 /* ================= progresso salvo ================= */
-var DEF = {sound:true, bigui:false, cb:false, stars:{}, fast:0, starSeen:false, springSeen:false, tut:false, best:0, board:0, level:0, boards:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
+var DEF = {mark:'X', sound:true, bigui:false, cb:false, stars:{}, fast:0, starSeen:false, springSeen:false, tut:false, best:0, board:0, level:0, boards:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
 function load(){
   var p = {};
   try { p = JSON.parse(localStorage.getItem('devem3') || '{}') || {}; } catch(e){ p = {}; }
@@ -884,7 +910,34 @@ function audio(){
   if (AC.state === 'suspended') try { AC.resume(); } catch(e){}
   return AC;
 }
-document.addEventListener('pointerdown', function(){ if (P.sound) audio(); }, true);   // iOS só libera áudio dentro de um toque
+document.addEventListener('pointerdown', function(){ if (P.sound){ var a = audio(); if (a) loadClick(a); } }, true);   // iOS só libera áudio dentro de um toque
+document.addEventListener('click', function(ev){
+  var b = ev.target.closest('button');
+  if (!b || b.disabled || b.closest('.cell,.cmd,.slots')) return;
+  sfx('click');
+}, true);
+/* Clique: "click_001" do pacote Interface Sounds de Kenney (www.kenney.nl), licença CC0, embutido em WAV */
+var CLICK_WAV = 'data:audio/wav;base64,UklGRgIRAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAATElTVBoAAABJTkZPSVNGVA4AAABMYXZmNjAuMTYuMTAwAGRhdGG8EAAA8wsOAbIIeS2zG1cPiQYpATIAT/yi+nv+0v7oAQD/uQJP+LQgU1svRg9ZtlNdTqkalz6zbjZP1ibXCsL+WviR9O3xceQgBCwaHP/p8Tvr3er650Lrv+1R7jTvwfBZ8iPzifLD9JH0b/Vk9yb4v/cD+BT4TvcE+VX29fPa9lr8gP8S/oX7qfg/Fxkk6BFgBgb9XQSEGGMLC/3o+f/4PPjI9zb6O/h197H50/hy+iD7uvnR+BL66Pz1/jv/0f2w/JP8fPxr/JP83f61/gf+BP1m/GT9tv60/vr9q/9W/Q4CWQpSA+z/HgCx/gP/s/0eAYwIlQSmAPMH/QZm/xr9N/wA/p0K+w8FBg4Ajvwf/Sj95fwu/XX9dfwQ/f7+a/+D/W/8sPwR/28JlA2TFJ0XExd9FNoPjwoFBskDzwCb/8YCZQRqAfYGWgKX+rj/rghEA4r9UQHUCrcIi/8k+5/+ZQQMAZr/Hv5f/In+9f7+/Nr7nQRkBicBfv1l+0T7Kfsq+2b7Pfw7/L/7Kfsh+4P8jf1Q/ab8Jv0A/rH9DP2c/Vj+jP3i/L/9WP4w/vD9Wv4U/w3/g/4v/hn+hP6s/jj+PP9ZA4cECAOZAvf/r/7p/Q4AIQHdABMAowFPAzEDcAVoBIIDOQLBAjUEKQRlA/EDFQShAwEDUQK2AsoCBwFcANwBSwKWAi8Ar/4NAP3+7/++/kn95v/GAX4CPwDj/UP+Wv6B/lT+V/4i/hL+vP3T/Rz+gP6t/lX+Yv7O/iEB9AF3AKX/h/80/5v/CAA8ALb/Zv+T/5b/Kv+1/rn+5f4F/7P+tf6M/uT+Cf/0/uT+9/4v/3H/ZP8v/zH/Lv8S/yr/I/8i/z7/UP9B/17/Xv8pAG4BswAZAJL/Of9H/2D/rP9Q/0j/2f+e/8n/tP/D/2v/Wf+2/1kAwgABAWoA9P+1/7T/c/+L/6T/U//Z/zEAzP++/93/a/9w/2//R/95/1X/Xf+X/6P/kf9T/zj/bP+6//3/3f+8/5v/q/+0/6j/Yv8m/3D/v/+n/+b/SwCJAKQAdgBbAIQAbgBZAD8A+P8pAMn/of98/4H/qf91/23/aP+L/4n/jf9k/0X/cv9h/4P/n/+W/3f/dP+O/6P/uf+i/4D/nP+P/3//2/+m//j/NwAoAB4ACwDd/9r/1f/4/8f/s//P/+z/HgAiABQA4/+e/6T/z//K/63/7//e/9//8//v/9n/w/+5/3z/tf/i/9D/vf+y/7b/jf/G/8T/qv+n/6H/ov+G/3X/l/++/8r/0f+2/7v/wf+x/3r/kf98/6r/uv+X/8P/mP+0/4//cP+2/7H/vf+y/6b/0/+5/6b/vv/C/7z/tf/Q/9P/4//W/7v/sP+p/8X/sf/a/87/vP+3/6b/uf+3/67/nf+c/6//2P/Z/5//kP98/4L/nv+a/57/uP+v/6r/j/+L/5r/iv+g/6n/uf+z/4X/o/+n/63/mf+h/6z/mv+4/8j/n/+q/5v/nf++/87/wv+L/23/f/+2/87/2f+d/4P/kf+9/7D/lf+V/2z/qv/Z/+X/3P+//9T/uP+B/57/p/+r/5//mf+4/8r/ov+i/6L/nv/L/9D/yv/S/7f/uv+q/6D/nf+k/73/wf/L/8P/pv+J/5D/uv/K/6//wf+o/7b/wv+g/5b/rP/H/+z/0v/C/8n/p/+T/23/ef+3/87/6P/H/5//nP+o/9r/sP+0/7j/xP+9/6//n/+R/5P/pP+g/8f/2v/n/+H/h/+C/7//xf+w/7P/uf/T/9T/vv+4/6D/n/+B/5D/lf+j/7//vP+v/8X/xP+//7X/jv+q/6r/rP+4/63/yv+3/8b/mf+M/7X/rf+n/6D/lP+f/6n/oP+n/7r/zf/g/9b/qP+p/63/tP+6/6P/kv+a/6v/uv/G/6z/lP+g/5j/vf+4/7D/xP+6/6n/wv/C/7z/x/+6/7b/qv/l/9n/n/+N/4j/uf/O/53/hv+X/7j/7f/D/6v/uv+9/8T/t//H/7H/r//A/7r/rf/B/6n/nv+g/57/vf+//7P/p/+c/57/sv+5/7D/sP+o/7r/1f/L/77/sP+n/6n/rP+g/6T/qv+t/7T/rP+W/7j/uf+8/7j/rv+1/6n/sf+k/6b/vP+4/8H/tP+z/7n/tP+k/6X/mf+g/6j/rf+2/7r/w/+4/7H/rv+y/7v/qv+W/7P/zP/C/8H/sP+r/6n/pP+n/67/sv+5/7X/tP+u/7r/uv+p/6z/r//C/7//uP+q/5r/ov+r/7T/uf+2/8H/vv+z/63/qv+y/7f/r/+z/7P/s/+5/67/qP+r/7P/uP+3/7X/sv+t/67/r/+z/7H/s/+3/7X/uP+x/63/sP+u/7P/tv+v/67/sP+w/7D/rP+t/7b/tP+2/7n/uP+z/6v/qf+u/63/sv+v/6z/rf+z/7b/tP+w/6v/rP+x/7X/s/+x/6//sf+v/7H/s/+x/7H/sv+w/7H/sv+y/7D/sf+z/7L/sv+w/7D/sf+w/7L/sv+z/7L/sf+x/7H/sP+w/7H/sf+z/7L/sf+y/7L/sv+y/7H/sf+x/7H/sv+x/7H/sf+x/7H/sv+y/7H/sf+x/7H/sv+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+y/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sv+y/7H/sv+x/7H/sv+x/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+x/7L/sv+x/7H/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+x/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7H/sf+x/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+x/7H/sf+x/7H/sf+x/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7P/s/+z/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/sv+y/7L/';
+var clickBuf = null, clickLoading = false;
+function loadClick(a){
+  if (clickBuf || clickLoading) return;
+  clickLoading = true;
+  try {
+    var bin = atob(CLICK_WAV.split(',')[1]), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    a.decodeAudioData(arr.buffer, function(b){ clickBuf = b; }, function(){ clickLoading = false; });
+  } catch(e){ clickLoading = false; }
+}
+function playClick(rate, vol){
+  var a = audio(); if (!a) return false;
+  loadClick(a);
+  if (!clickBuf) return false;
+  var src = a.createBufferSource(), g = a.createGain();
+  src.buffer = clickBuf; src.playbackRate.value = rate || 1;
+  g.gain.value = vol == null ? .9 : vol;
+  src.connect(g); g.connect(a.destination); src.start();
+  return true;
+}
 function tone(f, d, type, vol, f2, delay){
   var a = audio(); if (!a) return;
   var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
@@ -899,9 +952,10 @@ function tone(f, d, type, vol, f2, delay){
 }
 function seq(notes, d, type, vol, gap){ notes.forEach(function(f, i){ tone(f, d, type, vol, null, i * gap); }); }
 var SFX = {
-  place:  function(){ tone(660, .07, 'square', .045); },
-  remove: function(){ tone(330, .08, 'square', .04); },
-  select: function(){ tone(520, .11, 'triangle', .1, 780); },
+  place:  function(){ if (!playClick(1)) tone(660, .07, 'square', .045); },
+  remove: function(){ if (!playClick(.8)) tone(330, .08, 'square', .04); },
+  select: function(){ if (!playClick(1.1)) tone(520, .11, 'triangle', .1, 780); },
+  click:  function(){ if (!playClick(1)) tone(600, .05, 'square', .04); },
   run:    function(){ seq([440, 660], .09, 'triangle', .08, .07); },
   walk:   function(){ tone(210, .06, 'triangle', .07); },
   jump:   function(){ tone(300, .26, 'sine', .09, 720); },
@@ -957,7 +1011,7 @@ var el = {};
 ['boardScreen','duelScreen','board','boardMsg','pcb','scr','frameTr','traces','boardWrap','boardTitle','boardDuel','pickBar','pickFill','winLine','scoreX','scoreO','pauseBtn','pauseBtn2','tutBtn',
  'duelTitle','skipTut','bars','youRow','youFill','youTime','rivFill','rivTxt','msg','stage','track','controls','slots','cmds',
  'runBtn','demoSkip','stamp','tutCard','tutGo','endSheet','endTitle','endSub','againBtn','pauseOv','resumeBtn',
- 'mapBtn','mapScreen','mapBack','mapRec','mapNote','mapGrid','pracGrid','optSound','optBig','optCb','pracCard','pracTxt','pracNext','pracExit','confetti','endStars','endRec','endNext','rivBot','tutBody','iris'].forEach(function(id){ el[id] = $(id); });
+ 'mapBtn','mapScreen','mapBack','mapRec','mapNote','mapGrid','pracGrid','optSound','optBig','optCb','pracCard','pracTxt','pracNext','pracExit','confetti','endStars','endRec','endNext','rivBot','tutBody','iris','scoreMe','scoreRiv','whoMe','whoRiv'].forEach(function(id){ el[id] = $(id); });
 
 /* ---------- tabuleiro ---------- */
 /* Miniatura de arena: os mesmos materiais da arena grande (oficina, plataformas, vão, bandeira e o robô) */
@@ -1625,13 +1679,13 @@ function resolveDuel(w, why){
   highlight(null);
   var st = el.stamp, html;
   if (w === 'X'){
-    html = X_SVG + '<h3 style="color:var(--x)">Casa sua!</h3><p>Você executou em <b>' + fmt(D.playerTime) + '</b>' +
+    html = markSVG('X') + '<h3 style="color:var(--x)">Casa sua!</h3><p>Você executou em <b>' + fmt(D.playerTime) + '</b>' +
       (D.rival < TIME ? ' · rival: <b>' + fmt(D.rival) + '</b>' : ' · limite: <b>6,0&nbsp;s</b>') + '</p>';
     st.className = 'stamp sx';
     setMsg('A sequência funcionou!', 'good');
   } else {
     var sol = bestSolution(D.level);
-    html = O_SVG + '<h3 style="color:var(--o)">' + (why === 'time' ? 'Tempo esgotado' : 'O rival resolveu primeiro') + '</h3>' +
+    html = markSVG('O') + '<h3 style="color:var(--o)">' + (why === 'time' ? 'Tempo esgotado' : 'O rival resolveu primeiro') + '</h3>' +
       '<p>' + (why === 'time' ? 'O rival fica com a casa.' : 'Ele terminou em <b>' + fmt(D.rival) + '</b>.') +
       (sol ? '<br>Uma solução: <b>' + sol.map(function(c){ return LABEL[c]; }).join(' → ') + '</b>' : '') + '</p>';
     st.className = 'stamp so';
@@ -1657,9 +1711,9 @@ function placeMark(i, w){
   c.classList.remove('chosen','rivalpick','avail');
   if (G.cellT[i]) setMini(i, G.cellT[i]);
   c.classList.add('filled','pop', w === 'X' ? 'charge-x' : 'charge-o', w === 'X' ? 'mx' : 'mo');   // o pulso chega na casa e desenha o símbolo
-  c.querySelector('.mark').innerHTML = w === 'X' ? X_SVG : O_SVG;
+  c.querySelector('.mark').innerHTML = markSVG(w);
   sfx('mark');
-  c.setAttribute('aria-label', 'Casa ' + (i + 1) + ': ' + (w === 'X' ? 'X, sua' : 'O, do rival'));
+  c.setAttribute('aria-label', 'Casa ' + (i + 1) + ': ' + (w === 'X' ? symOf('X') + ', sua' : symOf('O') + ', do rival'));
 }
 function afterMark(w){
   var win = winnerLine();
@@ -1696,7 +1750,7 @@ function endMatch(w, line){
   after(700, function(){
     el.endTitle.textContent = w === 'X' ? 'Tabuleiro ' + done + ' concluído' : w === 'O' ? 'O robô venceu' : 'Deu velha!';
     el.endSub.textContent = w === 'X'
-      ? 'Você fechou três X em ' + G.duelNo + ' disputas.'
+      ? 'Você fechou três ' + symOf('X') + ' em ' + G.duelNo + ' disputas.'
       : (w === 'O' ? 'Ele fechou uma linha.' : 'Ninguém fechou uma linha.') + ' Jogue o Tabuleiro ' + done + ' de novo.';
     el.againBtn.textContent = w === 'X' ? 'Jogar tabuleiro ' + (done + 1) : 'Tentar novamente';
     el.endStars.hidden = w !== 'X';
@@ -1783,6 +1837,7 @@ function showTutCard(html, btn, phase){
   el.tutGo.textContent = btn;
   el.tutCard.hidden = false;
   el.tutCard.scrollTop = 0;
+  applySymbols();
   coachUpdate();
 }
 function startTutorial(){
@@ -1805,7 +1860,7 @@ function startTutorial(){
   el.demoSkip.hidden = true;
   el.runBtn.hidden = false;
   loadLesson(0);
-  showTutCard(TUT_INTRO, 'Começar a lição 1', 'intro');
+  showTutCard(tutIntro(), 'Começar a lição 1', 'intro');
 }
 function loadLesson(k){
   clearTimers(); runId++;
@@ -1855,7 +1910,7 @@ el.tutGo.addEventListener('click', function(){
   G.tutPhase = null;                                     // um toque só avança uma vez
   if (ph === 'intro'){ el.tutCard.hidden = true; G.state = 'input'; updateCmdState(); renderSlots(); coachUpdate(); }
   else if (ph === 'next') loadLesson(G.lesson + 1);
-  else if (ph === 'rules') showTutCard(TUT_RULES, 'Jogar!', 'play');
+  else if (ph === 'rules') showTutCard(tutRules(), 'Jogar!', 'play');
   else if (ph === 'play') finishTutorial();
 });
 el.skipTut.addEventListener('click', function(){ if (G.mode === 'tutorial') finishTutorial(); else if (G.mode === 'practice') exitPractice(); });
@@ -1894,6 +1949,7 @@ function renderMap(){
   el.mapRec.innerHTML = '<div><b>' + (P.best || 0) + '</b>maior tabuleiro vencido</div><div><b>' + total + '★</b>estrelas</div><div><b>' + (P.fast ? fmt(P.fast) : '—') + '</b>execução mais rápida</div>';
   el.mapNote.hidden = !(G.mapFrom === 'pickX' && G.duelNo > 0);
   renderOpts();
+  applySymbols();
 }
 el.mapBtn.addEventListener('click', function(){ if (canLeaveBoard()) openMap(); });
 el.mapBack.addEventListener('click', function(){ if (G.state === 'map') closeMap(); });
@@ -1906,6 +1962,31 @@ el.mapGrid.addEventListener('click', function(ev){
 });
 
 /* ---------- ajustes ---------- */
+function markPickHTML(){
+  return ['X', 'O'].map(function(m){
+    return '<button class="mk" role="radio" data-m="' + m + '" aria-checked="' + ((P.mark || 'X') === m ? 'true' : 'false') + '" aria-label="Jogar com ' + m + '">' +
+      symSVG(m, '#3b9cff', false, 16) + m + '</button>';
+  }).join('');
+}
+function applySymbols(){
+  el.scoreMe.textContent = symChar('X') + ' Você';
+  el.scoreRiv.textContent = 'Robô ' + symChar('O');
+  el.whoMe.innerHTML = symSVG(symOf('X'), '#3b9cff', false, 16);
+  el.whoRiv.innerHTML = symSVG(symOf('O'), '#ff8a2a', false, 16);
+  var picks = document.querySelectorAll('.markpick');
+  for (var i = 0; i < picks.length; i++) picks[i].innerHTML = markPickHTML();
+  // marcas já no tabuleiro trocam de desenho na hora, sem animar de novo
+  for (var k = 0; k < cells.length; k++){
+    if (G.board[k]) cells[k].querySelector('.mark').innerHTML = markSVG(G.board[k], false);
+  }
+}
+document.addEventListener('click', function(ev){
+  var b = ev.target.closest('.mk');
+  if (!b) return;
+  var m = b.getAttribute('data-m');
+  if (m !== 'X' && m !== 'O' || (P.mark || 'X') === m) return;
+  P.mark = m; save(); applySymbols();
+});
 function applyPrefs(){
   document.body.classList.toggle('bigui', !!P.bigui);
   document.body.classList.toggle('cb', !!P.cb);
@@ -2005,6 +2086,7 @@ window.DEV3 = {LEVELS:LEVELS, TUTORIAL:TUTORIAL, simulate:simulate, solve:solve,
   state:function(){ return {G:G, D:D, P:P, paused:paused}; }};
 el.rivBot.innerHTML = RIVAL_SVG;
 applyPrefs();
+applySymbols();
 buildBoard(); updateScore(); drawTraces();
 if (P.tut) startMatch(); else startTutorial();
 requestAnimationFrame(frame);
