@@ -628,6 +628,7 @@ body.cb .cell .mark svg circle{stroke-width:18}
     <h3 class="maph">Ajustes</h3>
     <div class="opts">
       <div class="opt optmark"><span>Seu símbolo<small>Você é sempre o azul; o rival, o laranja</small></span><div class="markpick" data-pick="map"></div></div>
+      <button id="optMusic" class="opt" role="switch" aria-checked="true"><span>Música<small>Trilha "Oficina do Robô", composta para o jogo</small></span><i class="sw"></i></button>
       <button id="optSound" class="opt" role="switch" aria-checked="true"><span>Som e vibração<small>Efeitos sonoros e vibração curta nos erros</small></span><i class="sw"></i></button>
       <button id="optBig" class="opt" role="switch" aria-checked="false"><span>Botões grandes<small>Comandos e encaixes maiores, bons para dedos pequenos</small></span><i class="sw"></i></button>
       <button id="optCb" class="opt" role="switch" aria-checked="false"><span>Modo daltônico<small>Buracos, erros e marcas ganham formas e padrões</small></span><i class="sw"></i></button>
@@ -889,7 +890,7 @@ function bestSolution(level){
 }
 
 /* ================= progresso salvo ================= */
-var DEF = {mark:'X', sound:true, bigui:false, cb:false, stars:{}, fast:0, starSeen:false, springSeen:false, tut:false, best:0, board:0, level:0, boards:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
+var DEF = {mark:'X', music:true, sound:true, bigui:false, cb:false, stars:{}, fast:0, starSeen:false, springSeen:false, tut:false, best:0, board:0, level:0, boards:0, jumpSeen:false, jumpUses:0, repeatSeen:false, recent:[], wins:0, losses:0, draws:0};
 function load(){
   var p = {};
   try { p = JSON.parse(localStorage.getItem('devem3') || '{}') || {}; } catch(e){ p = {}; }
@@ -904,13 +905,13 @@ function save(){ try { localStorage.setItem('devem3', JSON.stringify(P)); } catc
 
 /* ================= som e vibração (gerados no próprio aparelho, sem arquivos) ================= */
 var AC = null;
-function audio(){
-  if (!P.sound) return null;
+function audio(){ return P.sound ? ctx() : null; }
+function ctx(){
   if (!AC){ var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { AC = new C(); } catch(e){ return null; } }
   if (AC.state === 'suspended') try { AC.resume(); } catch(e){}
   return AC;
 }
-document.addEventListener('pointerdown', function(){ if (P.sound){ var a = audio(); if (a) loadClick(a); } }, true);   // iOS só libera áudio dentro de um toque
+document.addEventListener('pointerdown', function(){ if (P.sound){ var a = audio(); if (a) loadClick(a); } if (P.music) musicStart(); }, true);   // iOS só libera áudio dentro de um toque
 document.addEventListener('click', function(ev){
   var b = ev.target.closest('button');
   if (!b || b.disabled || b.closest('.cell,.cmd,.slots')) return;
@@ -971,9 +972,94 @@ var SFX = {
   rival:  function(){ tone(392, .12, 'triangle', .07, 330); },
   fanfare:function(){ seq([523, 659, 784, 1047, 784, 1047], .18, 'triangle', .1, .11); },
   draw:   function(){ seq([440, 440], .15, 'triangle', .08, .18); },
-  irisIn: function(){ tone(700, .3, 'sine', .06, 180); },
-  irisOut:function(){ tone(200, .32, 'sine', .06, 760); }
+  irisIn: function(){ tone(760, .62, 'sine', .06, 150); },
+  irisOut:function(){ tone(170, .68, 'sine', .06, 820); }
 };
+
+/* ================= música: "Oficina do Robô", composição original tocada pelo próprio jogo =================
+   Chiptune em lá menor (Am, F, C, G), 112 bpm, 8 compassos em loop: baixo, arpejo, bateria
+   e, na segunda metade, uma melodia. Na disputa entra um chimbal mais rápido para dar tensão. */
+var BPM = 112, STEP = 60 / BPM / 4, LOOP = 16 * 8;
+var MUS = {on:false, gain:null, next:0, step:0, timer:null, noise:null};
+var CH = [
+  {root:45, tri:[69, 72, 76]},   // Am
+  {root:41, tri:[65, 69, 72]},   // F
+  {root:48, tri:[72, 76, 79]},   // C
+  {root:43, tri:[67, 71, 74]}    // G
+];
+var BASS = {0:0, 3:12, 6:0, 8:0, 10:7, 11:12, 14:7};
+var MEL = [   // [passo, nota midi, duração em passos], compassos 5 a 8
+  [[0,76,3],[4,74,2],[6,72,2],[8,69,4],[12,72,4]],
+  [[0,77,3],[4,76,2],[6,72,2],[8,69,6],[14,72,2]],
+  [[0,79,3],[4,76,2],[6,79,2],[8,84,4],[12,79,4]],
+  [[0,74,4],[4,71,2],[6,74,2],[8,79,6],[14,74,2]]
+];
+function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function mnote(t, m, dur, type, vol){
+  var a = AC, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(hz(m), t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + .008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(MUS.gain); o.start(t); o.stop(t + dur + .03);
+}
+function mnoise(t, dur, vol, ftype, freq){
+  var a = AC, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = MUS.noise; f.type = ftype; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(MUS.gain); src.start(t, Math.random() * .5); src.stop(t + dur + .02);
+}
+function mkick(t){
+  var a = AC, o = a.createOscillator(), g = a.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .12);
+  g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .16);
+  o.connect(g); g.connect(MUS.gain); o.start(t); o.stop(t + .18);
+}
+function inDuel(){ return G.mode === 'match' && (G.state === 'input' || G.state === 'running' || G.state === 'feedback'); }
+function playStep(n, t){
+  var bar = Math.floor(n / 16), st = n % 16, ch = CH[bar % 4];
+  if (BASS[st] != null) mnote(t, ch.root + BASS[st], STEP * 1.6, 'triangle', .3);
+  if (st % 2 === 0) mnote(t, ch.tri[[0, 1, 2, 1][(st / 2) % 4]], STEP * .9, 'square', .035);
+  if (bar >= 4){
+    var mel = MEL[bar - 4];
+    for (var i = 0; i < mel.length; i++) if (mel[i][0] === st) mnote(t, mel[i][1], STEP * mel[i][2] * .92, 'square', .06);
+  }
+  if (st === 0 || st === 8 || (st === 10 && bar % 2)) mkick(t);
+  if (st === 4 || st === 12) mnoise(t, .12, .22, 'bandpass', 1800);
+  if (inDuel() ? true : st % 2 === 0) mnoise(t, .035, inDuel() ? .07 : .045, 'highpass', 7000);
+}
+function musicTick(){
+  var a = AC; if (!a || !MUS.on) return;
+  if (paused || document.hidden || a.state !== 'running'){ MUS.next = a.currentTime + .1; return; }   // pausado: a música para no lugar
+  if (MUS.next < a.currentTime - .05) MUS.next = a.currentTime + .05;
+  while (MUS.next < a.currentTime + .25){
+    playStep(MUS.step, MUS.next);
+    MUS.next += STEP;
+    MUS.step = (MUS.step + 1) % LOOP;
+  }
+}
+function musicStart(){
+  if (!P.music || MUS.on) return;
+  var a = ctx(); if (!a) return;
+  if (!MUS.noise){
+    MUS.noise = a.createBuffer(1, a.sampleRate, a.sampleRate);
+    var d = MUS.noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  MUS.gain = a.createGain();
+  MUS.gain.gain.setValueAtTime(0.0001, a.currentTime);
+  MUS.gain.gain.exponentialRampToValueAtTime(.32, a.currentTime + 1.2);   // entra devagar
+  MUS.gain.connect(a.destination);
+  MUS.next = a.currentTime + .15; MUS.step = 0; MUS.on = true;
+  MUS.timer = setInterval(musicTick, 60);
+}
+function musicStop(){
+  if (!MUS.on) return;
+  MUS.on = false; clearInterval(MUS.timer);
+  var g = MUS.gain, a = AC;
+  try { g.gain.cancelScheduledValues(a.currentTime); g.gain.setValueAtTime(g.gain.value, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + .3); } catch(e){}
+  setTimeout(function(){ try { g.disconnect(); } catch(e){} }, 400);
+}
+
 function sfx(n){ if (!P.sound || paused) return; try { SFX[n](); } catch(e){} }
 function buzz(ms){ if (P.sound && navigator.vibrate) try { navigator.vibrate(ms); } catch(e){} }   // o Safari do iPhone não vibra por página
 
@@ -1011,7 +1097,7 @@ var el = {};
 ['boardScreen','duelScreen','board','boardMsg','pcb','scr','frameTr','traces','boardWrap','boardTitle','boardDuel','pickBar','pickFill','winLine','scoreX','scoreO','pauseBtn','pauseBtn2','tutBtn',
  'duelTitle','skipTut','bars','youRow','youFill','youTime','rivFill','rivTxt','msg','stage','track','controls','slots','cmds',
  'runBtn','demoSkip','stamp','tutCard','tutGo','endSheet','endTitle','endSub','againBtn','pauseOv','resumeBtn',
- 'mapBtn','mapScreen','mapBack','mapRec','mapNote','mapGrid','pracGrid','optSound','optBig','optCb','pracCard','pracTxt','pracNext','pracExit','confetti','endStars','endRec','endNext','rivBot','tutBody','iris','scoreMe','scoreRiv','whoMe','whoRiv'].forEach(function(id){ el[id] = $(id); });
+ 'mapBtn','mapScreen','mapBack','mapRec','mapNote','mapGrid','pracGrid','optMusic','optSound','optBig','optCb','pracCard','pracTxt','pracNext','pracExit','confetti','endStars','endRec','endNext','rivBot','tutBody','iris','scoreMe','scoreRiv','whoMe','whoRiv'].forEach(function(id){ el[id] = $(id); });
 
 /* ---------- tabuleiro ---------- */
 /* Miniatura de arena: os mesmos materiais da arena grande (oficina, plataformas, vão, bandeira e o robô) */
@@ -1302,18 +1388,18 @@ function showControlsThenStart(){
 }
 
 /* Íris: o círculo fecha sobre um ponto, a tela troca no escuro e o círculo abre em outro ponto */
-var IRIS_T = 330;
+var IRIS_CLOSE = 650, IRIS_HOLD = 140, IRIS_OPEN = 720;   // fecha, fica no escuro, abre
 function irisR(x, y){ var W = window.innerWidth, H = window.innerHeight; return Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y))) + 12; }
 function irisSet(x, y, d, ms){
   var st = el.iris.style;
   st.setProperty('--cx', x + 'px'); st.setProperty('--cy', y + 'px');
   var h = el.iris.firstChild.style;
-  h.transition = ms ? 'width ' + ms + 'ms cubic-bezier(.55,0,.75,.35), height ' + ms + 'ms cubic-bezier(.55,0,.75,.35)' : 'none';
+  h.transition = ms ? 'width ' + ms + 'ms cubic-bezier(.45,0,.7,.5), height ' + ms + 'ms cubic-bezier(.45,0,.7,.5)' : 'none';
   st.setProperty('--d', d + 'px');
 }
 function reduced(){ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 function irisClose(x, y, done){
-  var t = reduced() ? 80 : IRIS_T;
+  var t = reduced() ? 80 : IRIS_CLOSE;
   el.iris.hidden = false; el.iris.classList.remove('closed');
   irisSet(x, y, 2 * irisR(x, y), 0);
   void el.iris.offsetWidth;
@@ -1322,12 +1408,12 @@ function irisClose(x, y, done){
   after(t + 20, function(){ el.iris.classList.add('closed'); done(); });
 }
 function irisOpen(x, y, done){
-  var t = reduced() ? 80 : IRIS_T + 30;
+  var t = reduced() ? 80 : IRIS_OPEN;
   irisSet(x, y, 0, 0);
   void el.iris.offsetWidth;
   el.iris.classList.remove('closed');
   var h = el.iris.firstChild.style;
-  h.transition = 'width ' + t + 'ms cubic-bezier(.25,.65,.45,1), height ' + t + 'ms cubic-bezier(.25,.65,.45,1)';
+  h.transition = 'width ' + t + 'ms cubic-bezier(.3,.5,.55,1), height ' + t + 'ms cubic-bezier(.3,.5,.55,1)';
   el.iris.style.setProperty('--d', 2 * irisR(x, y) + 'px');
   sfx('irisOut');
   after(t + 20, function(){ el.iris.hidden = true; if (done) done(); });
@@ -1341,7 +1427,7 @@ function zoomIn(cell, done){
   var c = center(cells[cell].querySelector('.mon'));
   // a câmera avança um pouco na casa enquanto o círculo fecha sobre ela
   bs.transformOrigin = c[0] + 'px ' + c[1] + 'px';
-  bs.transition = 'transform ' + IRIS_T + 'ms cubic-bezier(.55,0,.75,.35)';
+  bs.transition = 'transform ' + IRIS_CLOSE + 'ms cubic-bezier(.45,0,.7,.5)';
   bs.transform = 'scale(1.35)';
   irisClose(c[0], c[1], function(){
     bs.transition = 'none'; bs.transform = 'none'; bs.transformOrigin = '';
@@ -1349,8 +1435,10 @@ function zoomIn(cell, done){
     ds.style.visibility = '';
     var bot = $('robot'), o = bot ? center(bot) : center(el.scr);
     D.irisCell = c;
-    irisOpen(o[0], o[1]);
-    after(IRIS_T - 60, done);                            // os controles começam a subir enquanto o círculo termina de abrir
+    after(reduced() ? 0 : IRIS_HOLD, function(){         // um instante no escuro antes de abrir na arena
+      irisOpen(o[0], o[1]);
+      after(reduced() ? 60 : Math.round(IRIS_OPEN * .75), done);   // os controles sobem enquanto o círculo termina de abrir
+    });
   });
 }
 function zoomOut(done){
@@ -1363,8 +1451,10 @@ function zoomOut(done){
     void el.boardScreen.offsetWidth;
     bs.transition = '';
     var c = center(cells[D.cell].querySelector('.mon'));
-    irisOpen(c[0], c[1]);
-    after(IRIS_T - 120, done);                           // o X/O começa a se desenhar com o círculo ainda abrindo
+    after(reduced() ? 0 : IRIS_HOLD, function(){
+      irisOpen(c[0], c[1]);
+      after(reduced() ? 60 : Math.round(IRIS_OPEN * .45), done);   // o símbolo começa a se desenhar com o círculo ainda abrindo
+    });
   });
 }
 
@@ -1993,13 +2083,15 @@ function applyPrefs(){
 }
 function renderOpts(){
   el.optSound.setAttribute('aria-checked', P.sound ? 'true' : 'false');
+  el.optMusic.setAttribute('aria-checked', P.music ? 'true' : 'false');
   el.optBig.setAttribute('aria-checked', P.bigui ? 'true' : 'false');
   el.optCb.setAttribute('aria-checked', P.cb ? 'true' : 'false');
 }
-[['optSound', 'sound'], ['optBig', 'bigui'], ['optCb', 'cb']].forEach(function(o){
+[['optMusic', 'music'], ['optSound', 'sound'], ['optBig', 'bigui'], ['optCb', 'cb']].forEach(function(o){
   el[o[0]].addEventListener('click', function(){
     P[o[1]] = !P[o[1]]; save(); applyPrefs(); renderOpts();
     if (o[1] === 'sound' && P.sound) sfx('select');
+    if (o[1] === 'music'){ if (P.music) musicStart(); else musicStop(); }
   });
 });
 
@@ -2083,7 +2175,7 @@ document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
 
 /* ---------- início ---------- */
 window.DEV3 = {LEVELS:LEVELS, TUTORIAL:TUTORIAL, simulate:simulate, solve:solve, aiPick:aiPick,
-  state:function(){ return {G:G, D:D, P:P, paused:paused}; }};
+  state:function(){ return {G:G, D:D, P:P, paused:paused}; }, music:function(){ return MUS; }};
 el.rivBot.innerHTML = RIVAL_SVG;
 applyPrefs();
 applySymbols();
