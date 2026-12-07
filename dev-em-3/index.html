@@ -303,6 +303,7 @@ body.paused *{animation-play-state:paused!important}
 .cmd:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 1px 0 #ffffff44,0 1px 0 #0007;filter:brightness(1.12)}
 .cmd:disabled{opacity:.32;filter:grayscale(.7)}
 .cmd span{white-space:nowrap}
+.cmd.c-rep span{white-space:normal;text-align:center;line-height:1.02}
 .slots.many .block{flex-direction:column;gap:1px;font-size:12px}
 .slots.many .block svg{width:20px;height:20px}
 .cmds.three .cmd{flex-direction:column;gap:2px;font-size:15px}
@@ -486,6 +487,42 @@ body.cb .cell .mark svg circle{stroke-width:18}
 .opt.optmark .mk{height:46px;font-size:15px}
 .opt.optmark .mk svg{width:22px;height:22px}
 
+
+/* ---------- minitabuleiro no cabeçalho da corrida (celular) ---------- */
+.miniboard{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:56px;height:56px;padding:3px;border-radius:10px;
+  background:#05080d;border:1px solid #2a4058;box-shadow:0 0 8px #19b8f022}
+.miniboard .mc{position:relative;border-radius:3px;background:#1a2a40;display:grid;place-items:center}
+.miniboard .mc svg{width:100%;height:100%;overflow:visible}
+.miniboard .mc.mx{background:#0d2440} .miniboard .mc.mo{background:#3a1d0b}
+.miniboard .mc.live{background:#1c3550;outline:2px solid #fff;outline-offset:0;z-index:1;animation:livemini .8s ease-in-out infinite alternate}
+@keyframes livemini{from{outline-color:#ffffff;box-shadow:0 0 4px #ffffffaa}to{outline-color:#2ad4ff;box-shadow:0 0 10px #2ad4ff}}
+.miniboard .mc.got{animation:minigot .5s cubic-bezier(.2,1.6,.4,1)}
+.miniboard .mc.got.mx{box-shadow:0 0 10px #3b9cff;outline:2px solid #8fd0ff}
+.miniboard .mc.got.mo{box-shadow:0 0 10px #ff8a2a;outline:2px solid #ffc08a}
+@keyframes minigot{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+.miniboard .mc .draw{stroke-dasharray:180;stroke-dashoffset:180;animation:draw .4s ease-out .08s forwards}
+.miniboard .mc .draw2{animation-delay:.22s}
+.duel-title{min-width:0}
+@media (max-width:380px){.duel-title .tb{display:none}}
+.duel-title small b{color:var(--flag);font-weight:900}
+/* casa em disputa no tabuleiro grande */
+.cell.live .mon{border-color:#fff;animation:livecell .8s ease-in-out infinite alternate}
+@keyframes livecell{from{box-shadow:0 0 6px #ffffffaa,inset 0 0 12px #000b}to{box-shadow:0 0 18px #2ad4ff,0 0 0 3px #2ad4ff88,inset 0 0 12px #000b}}
+
+/* ---------- computador: tabuleiro à esquerda, arena e blocos à direita ---------- */
+@media (min-width:980px) and (min-height:560px){
+  body.split #boardScreen{right:50%;padding-left:max(calc(var(--sl) + 24px),calc(25vw - 236px));padding-right:max(24px,calc(25vw - 236px))}
+  body.split #duelScreen{left:50%;padding-left:max(24px,calc(25vw - 236px));padding-right:max(calc(var(--sr) + 24px),calc(25vw - 236px));
+    border-left:1px solid #1c2a3d;box-shadow:-1px 0 0 #05080d}
+  body.split #duelScreen .brandbar{display:flex;visibility:hidden}
+  body.split .miniboard{display:none}
+  body.split .sheet{left:max(calc(50vw + 12px),calc(75vw - 260px));right:max(12px,calc(25vw - 260px))}
+  body.split .cell:not(.avail){cursor:default}
+}
+#duelScreen.idle .bars,#duelScreen.idle .controls,#duelScreen.idle #pauseBtn2{visibility:hidden}
+#duelScreen.idle .msg{border-style:dashed;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){.miniboard .mc.live,.cell.live .mon,.miniboard .mc.got{animation:none!important}.miniboard .mc .draw{animation:none!important;stroke-dashoffset:0}}
+
 @media (prefers-reduced-motion:reduce){
   .cell.zap,.cell .ring,#winLine line,.cell.avail{animation:none!important}
   .cell.avail{box-shadow:0 3px 0 #05080d,0 0 0 3px #2ad4ff55}
@@ -588,6 +625,7 @@ body.cb .cell .mark svg circle{stroke-width:18}
     <div id="duelTitle" class="duel-title">Disputa</div>
     <div class="spacer"></div>
     <button id="skipTut" class="ghost" hidden>Pular treino</button>
+    <div id="miniBoard" class="miniboard" hidden aria-hidden="true"></div>
     <button id="pauseBtn2" class="icon-btn" aria-label="Pausar"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="#eef2ff"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="#eef2ff"/></svg></button>
   </header>
   <div id="bars" class="bars">
@@ -625,7 +663,7 @@ body.cb .cell .mark svg circle{stroke-width:18}
     <h3 class="maph">Treino livre <small>sem rival e sem relógio</small></h3>
     <div id="pracGrid" class="pracgrid">
       <button class="prac" data-k="hole"><i>⬛</i>Buracos</button>
-      <button class="prac" data-k="rep"><i>↻</i>Repetir 2×</button>
+      <button class="prac" data-k="rep"><i>↻</i>Repetir +2 vezes</button>
       <button class="prac" data-k="star"><i>★</i>Estrelas</button>
       <button class="prac" data-k="spring"><i>⤴</i>Molas</button>
     </div>
@@ -678,7 +716,8 @@ var ICON = {
   jump:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19C5 5 15 4 20 15"/><path d="M15.5 14.5l4.8 1.2 1.2-4.8"/><path d="M8 20h3" stroke-width="2"/></svg>',
   rep:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/></svg>'
 };
-var LABEL = {walk:'Andar', jump:'Pular', rep:'Repetir 2×'};
+var LABEL = {walk:'Andar', jump:'Pular', rep:'Repetir +2 vezes'};
+var SHORT = {walk:'Andar', jump:'Pular', rep:'+2×'};   // rótulo no bloco encaixado
 /* Internamente 'X' é sempre você e 'O' é sempre o rival; o desenho segue o símbolo escolhido (P.mark) */
 function symSVG(sym, color, anim, w){
   w = w || 15;
@@ -728,15 +767,15 @@ var LESSONS = [
   {lv: LV('tut2', '._.F', 2, WJ, 0, {tip:'Lição 2: a casa 1 é um buraco! Pular avança 2 casas, por cima dele. Monte Pular e depois Andar.'}),
    sol: ['jump', 'walk'],
    done: '<span class="step">LIÇÃO 2 CONCLUÍDA</span><h3>Pulou o buraco!</h3><p><b>Pular sempre avança 2 casas.</b> Se o robô cair num buraco ou passar da bandeira, nada se perde: os blocos ficam lá para você corrigir.</p>'},
-  {lv: LV('tut3', '......F', 2, WJR, 0, {tip:'Lição 3: só cabem 2 blocos e a bandeira está longe. Repetir 2× faz o bloco anterior mais 2 vezes: Pular + Repetir 2× = 3 pulos.'}),
+  {lv: LV('tut3', '......F', 2, WJR, 0, {tip:'Lição 3: só cabem 2 blocos e a bandeira está longe. Repetir +2 vezes faz o bloco anterior mais 2 vezes: Pular + Repetir +2 vezes = 3 pulos.'}),
    sol: ['jump', 'rep'],
-   done: '<span class="step">LIÇÃO 3 CONCLUÍDA</span><h3>Você programou um laço!</h3><p>Pular + Repetir 2× = <b>3 pulos = 6 casas</b>. Quando faltar espaço para os blocos, pense em <b>repetir</b>.</p>'}
+   done: '<span class="step">LIÇÃO 3 CONCLUÍDA</span><h3>Você programou um laço!</h3><p>Pular + Repetir +2 vezes = <b>1 + 2 = 3 pulos = 6 casas</b>. Quando faltar espaço para os blocos, pense em <b>repetir</b>.</p>'}
 ];
 function tutIntro(){ return '<span class="step">TREINO · 3 LIÇÕES RÁPIDAS</span><h3>Bem-vindo ao Dev em 3!</h3>' +
   '<p>Você joga o jogo da velha em <b class="cx">azul</b> contra o <b class="co">robô laranja</b>. Escolha o seu símbolo:</p>' +
   '<div class="markpick" data-pick="tut"></div>' +
   '<p>Cada casa é uma corrida: <b>programe o seu robô</b> com blocos até a bandeira antes do rival.</p>' +
-  '<p>Aqui não tem relógio. Vamos aprender os 3 blocos: <b>Andar</b>, <b>Pular</b> e <b>Repetir 2×</b>.</p>'; }
+  '<p>Aqui não tem relógio. Vamos aprender os 3 blocos: <b>Andar</b>, <b>Pular</b> e <b>Repetir +2 vezes</b>.</p>'; }
 function tutRules(){ return '<span class="step">COMO É A DISPUTA</span><h3>Agora é pra valer</h3><ol>' +
   '<li>Toque numa <b>casa do tabuleiro</b> para disputá-la (você tem 3 s para escolher).</li>' +
   '<li>Monte a sequência e toque em <b>Executar</b> em até <b>6 s</b>. A barra laranja mostra o rival quase terminando.</li>' +
@@ -745,7 +784,9 @@ function tutRules(){ return '<span class="step">COMO É A DISPUTA</span><h3>Agor
 /* Banco de percursos. d = ordem de dificuldade dentro do grupo (menor sai primeiro). */
 var LEVELS = [
   // Tabuleiro 1 — abertura fixa: chão plano, depois o primeiro salto
-  LV('a1', '...F',      3, W,   1, {tip:'Encaixe 3 blocos Andar e aperte Executar'}),
+  // 1ª disputa: um desafio de verdade, sem caminho indicado. É o inverso da lição 2 ('._.F'):
+  // o buraco está na casa 2, então o pulo precisa sair da casa 1 (Andar → Pular).
+  LV('a1', '.._F',      2, WJ,  1, {tip:'Chegue à bandeira', challenge:true}),
   LV('a2', '._.F',      2, WJ,  2, {intro:'jump', tip:'Buraco na casa 1! Pular avança 2 casas, por cima dele.'}),
   // Tabuleiro 1 — buraco logo à frente ou chão livre: o pulo vem primeiro
   LV('b1', '..F',       1, WJ,  1),
@@ -767,7 +808,7 @@ var LEVELS = [
   LV('c7', '..._.F',    3, WJ,  3),
   LV('c8', '.._.._F',   4, WJ,  4),
   LV('c9', '..._.._F',  4, WJ,  4),
-  // Tabuleiro 3 — Repetir 2×: espaços no limite, só cabe quem usar a repetição
+  // Tabuleiro 3 — Repetir +2 vezes: espaços no limite, só cabe quem usar a repetição
   LV('r1', '......F',   2, WJR, 0, {intro:'rep'}),
   LV('r2', '._._._F',   2, WJR, 1),
   LV('r3', '....._F',   2, WJR, 1),
@@ -829,7 +870,7 @@ function hardOf(prefix){ return LEVELS.filter(function(l){ return l.id.charAt(0)
 var PLANS = [
   {open:['a1','a2'], pool:idsOf('b')},
   {open:['c0'],      pool:idsOf('c')},
-  {open:['r1'],      pool:idsOf('r'), label:'Novidade: Repetir 2×. Os espaços estão no limite!'},
+  {open:['r1'],      pool:idsOf('r'), label:'Novidade: Repetir +2 vezes. Os espaços estão no limite!'},
   {open:['s0'],      pool:idsOf('s'), label:'Novidade: estrelas. Pise nelas antes da bandeira.'},
   {open:['m0'],      pool:idsOf('m'), label:'Novidade: molas. Elas lançam o robô 2 casas.'},
   {open:[],          pool:idsOf('k'), label:'Tudo junto: buracos, estrelas, molas e Repetir.'},
@@ -1102,7 +1143,7 @@ var el = {};
 ['boardScreen','duelScreen','board','boardMsg','pcb','scr','frameTr','traces','boardWrap','boardTitle','boardDuel','pickBar','pickFill','winLine','scoreX','scoreO','pauseBtn','pauseBtn2','tutBtn',
  'duelTitle','skipTut','bars','youRow','youFill','youTime','rivFill','rivTxt','msg','stage','track','controls','slots','cmds',
  'runBtn','demoSkip','stamp','tutCard','tutGo','endSheet','endTitle','endSub','againBtn','pauseOv','resumeBtn',
- 'mapBtn','mapScreen','mapBack','mapRec','mapNote','mapGrid','pracGrid','optMusic','optSound','optBig','optCb','optReset','resetSub','pracCard','pracTxt','pracNext','pracExit','confetti','endStars','endRec','endNext','rivBot','tutBody','iris','scoreMe','scoreRiv','whoMe','whoRiv'].forEach(function(id){ el[id] = $(id); });
+ 'mapBtn','mapScreen','mapBack','mapRec','mapNote','mapGrid','pracGrid','optMusic','optSound','optBig','optCb','optReset','resetSub','pracCard','pracTxt','pracNext','pracExit','confetti','endStars','endRec','endNext','rivBot','tutBody','iris','scoreMe','scoreRiv','whoMe','whoRiv','miniBoard'].forEach(function(id){ el[id] = $(id); });
 
 /* ---------- tabuleiro ---------- */
 /* Miniatura de arena: os mesmos materiais da arena grande (oficina, plataformas, vão, bandeira e o robô) */
@@ -1249,6 +1290,9 @@ function startMatch(){
   el.boardScreen.classList.remove('zoomed');
   el.boardScreen.style.transform = '';
   updateScore();
+  el.duelScreen.classList.remove('idle');
+  G.state = 'idle';
+  syncLayout();
   fitBoard();
   startPickX();
 }
@@ -1287,6 +1331,77 @@ function chooseX(i){
   cells[i].classList.add('chosen');
   after(180, function(){ startDuel(i, 'X'); });
 }
+
+
+/* ---------- a casa em jogo: nomes, minitabuleiro e o que ela vale ---------- */
+var CELL_NAME = ['canto de cima, à esquerda', 'meio de cima', 'canto de cima, à direita', 'meio da esquerda', 'centro',
+  'meio da direita', 'canto de baixo, à esquerda', 'meio de baixo', 'canto de baixo, à direita'];
+function cellName(i){ var n = CELL_NAME[i]; return n.charAt(0).toUpperCase() + n.slice(1); }
+/* o que acontece se a casa for de quem: lê só G.board, o mesmo estado do tabuleiro */
+function closesLine(i, who){
+  for (var k = 0; k < LINES.length; k++){
+    var L = LINES[k]; if (L.indexOf(i) < 0) continue;
+    var c = 0; for (var j = 0; j < 3; j++) if (L[j] !== i && G.board[L[j]] === who) c++;
+    if (c === 2) return true;
+  }
+  return false;
+}
+function stakesText(i){
+  if (closesLine(i, 'X')) return ' · <b>fecha a sua linha!</b>';
+  if (closesLine(i, 'O')) return ' · <b>o rival fecha a linha aqui</b>';
+  return '';
+}
+/* Minitabuleiro do cabeçalho: desenhado a partir de G.board; got = casa que acabou de ser conquistada */
+function renderMiniBoard(got){
+  var mb = el.miniBoard;
+  if (!D || G.mode !== 'match' || D.cell < 0){ mb.hidden = true; return; }
+  var h = '';
+  for (var i = 0; i < 9; i++){
+    var w = G.board[i], cls = 'mc';
+    if (w) cls += w === 'X' ? ' mx' : ' mo';
+    if (i === D.cell && !w) cls += ' live';
+    if (i === got && w) cls += ' got';
+    h += '<i class="' + cls + '">' + (w ? symSVG(symOf(w), w === 'X' ? '#3b9cff' : '#ff8a2a', i === got, 20) : '') + '</i>';
+  }
+  mb.innerHTML = h;
+  mb.hidden = false;
+}
+
+/* ---------- layout: no computador o tabuleiro fica ao lado da arena ---------- */
+var WIDE = window.matchMedia ? matchMedia('(min-width: 980px) and (min-height: 560px)') : {matches:false};
+var DUEL_ON = {zoomIn:1, demo:1, starting:1, input:1, running:1, feedback:1, resolved:1};
+function split(){ return !!WIDE.matches && G.mode === 'match' && G.state !== 'map'; }
+function idleArena(){
+  var ds = el.duelScreen;
+  ds.classList.add('idle');
+  ds.hidden = false; ds.style.visibility = ''; ds.style.transform = 'none';
+  el.duelTitle.innerHTML = 'Arena<small>a corrida de cada casa acontece aqui</small>';
+  el.track.innerHTML = '';
+  el.stamp.hidden = true; el.tutCard.hidden = true; el.pracCard.hidden = true; el.skipTut.hidden = true; el.demoSkip.hidden = true;
+  el.miniBoard.hidden = true;
+  el.controls.classList.add('off');
+  setMsg(G.state === 'over' ? 'Fim do tabuleiro' : '← Escolha uma casa no tabuleiro para começar a corrida');
+  drawFrame(el.stage.clientWidth, el.stage.clientHeight, el.scr.offsetTop || 0);
+}
+var wasSplit = null;
+function syncLayout(){
+  var sp = split();
+  document.body.classList.toggle('split', sp);
+  if (G.mode === 'match' && G.state !== 'map'){
+    var duel = !!DUEL_ON[G.state] && D && D.cell >= 0;
+    if (sp){
+      el.boardScreen.classList.remove('zoomed'); el.boardScreen.style.transform = '';
+      if (!duel) idleArena();
+    } else if (wasSplit){
+      // voltou a ser tela estreita: a arena só aparece durante a corrida
+      if (duel) el.boardScreen.classList.add('zoomed'); else { el.duelScreen.hidden = true; el.duelScreen.classList.remove('idle'); }
+    }
+  }
+  wasSplit = sp;
+  fitBoard();
+  if (D && !el.duelScreen.classList.contains('idle')) layoutTrack();
+}
+if (WIDE.addEventListener) WIDE.addEventListener('change', syncLayout); else if (WIDE.addListener) WIDE.addListener(syncLayout);
 
 /* ---------- escolha de fase ---------- */
 function showDuelCount(){ el.boardDuel.textContent = 'Disputa ' + (G.duelNo + 1); }
@@ -1335,7 +1450,7 @@ function setMsg(text, kind){
 function levelTip(lv, isIntro){
   if (lv.tip) return lv.tip;
   if (isIntro && lv.intro === 'jump') return 'Buraco à frente! Pular avança 2 casas por cima dele.';
-  if (lv.intro === 'rep' && isIntro) return 'Novo bloco: Repetir 2×';
+  if (lv.intro === 'rep' && isIntro) return 'Novo bloco: Repetir +2 vezes. Ele faz o bloco anterior mais 2 vezes.';
   if (lv.intro === 'star' && isIntro) return 'NOVO: pise na estrela antes da bandeira. Pular por cima não pega!';
   if (lv.intro === 'spring' && isIntro) return 'NOVO: a mola! Pousou nela, o robô é lançado 2 casas.';
   var parts = [];
@@ -1346,19 +1461,33 @@ function levelTip(lv, isIntro){
   return txt.charAt(0).toUpperCase() + txt.slice(1) + ' · ' + lv.slots + (lv.slots === 1 ? ' bloco' : ' blocos');
 }
 
-function startDuel(cell, chooser){
+function startDuel(cell, chooser, ready){
+  if (split() && !ready){
+    G.state = 'zoomIn';
+    cells[cell].classList.add('live');
+    setBoardMsg('<span class="tag ' + (chooser === 'X' ? 'tx' : 'to') + '">EM JOGO</span><span>' + cellName(cell) + ': a corrida é na arena →</span>');
+    irisBox(el.duelScreen);
+    var a = center(el.stage);
+    irisClose(a[0], a[1], function(){ startDuel(cell, chooser, true); });
+    return;
+  }
   var lv = pickLevel();
   var SEEN = {jump:'jumpSeen', rep:'repeatSeen', star:'starSeen', spring:'springSeen'};
   var isIntro = !!(lv.intro && !P[SEEN[lv.intro]]);
   var rival = rivalTimeFor(lv, isIntro);
   D = {cell:cell, level:lv, seq:[], clock:0, rival:rival, resolved:false, timed:true, intro:isIntro, newBlock: isIntro && (lv.intro === 'jump' || lv.intro === 'rep') ? lv.intro : null};
   if (lv.intro && lv.intro !== 'rep') P[SEEN[lv.intro]] = true;
+  if (lv.challenge) P.jumpSeen = true;
   save();
   G.duelNo++;
   G.cellT[cell] = lv.t;      // a casa passa a mostrar o percurso real disputado nela
   G.state = 'zoomIn';
 
-  el.duelTitle.innerHTML = 'Tabuleiro ' + G.boardNo + ' · Disputa ' + G.duelNo + '<small>Casa ' + (cell + 1) + ' · ' + (chooser === 'X' ? 'você escolheu' : 'o rival escolheu') + '</small>';
+  el.duelTitle.innerHTML = '<span class="tb">Tabuleiro ' + G.boardNo + ' · </span>Disputa ' + G.duelNo + '<small>' + cellName(cell) + stakesText(cell) + '</small>';
+  el.duelTitle.setAttribute('aria-label', 'Disputa ' + G.duelNo + ', casa ' + (cell + 1) + ', ' + CELL_NAME[cell] + ', ' + (chooser === 'X' ? 'você escolheu' : 'o rival escolheu'));
+  el.duelScreen.classList.remove('idle');
+  cells[cell].classList.add('live');
+  renderMiniBoard(-1);
   el.skipTut.hidden = true;
   el.pracCard.hidden = true;
   el.bars.hidden = false;
@@ -1394,9 +1523,18 @@ function showControlsThenStart(){
 
 /* Íris: o círculo fecha sobre um ponto, a tela troca no escuro e o círculo abre em outro ponto */
 var IRIS_CLOSE = 650, IRIS_HOLD = 140, IRIS_OPEN = 720;   // fecha, fica no escuro, abre
-function irisR(x, y){ var W = window.innerWidth, H = window.innerHeight; return Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y))) + 12; }
+var IRIS_BOX = null;   // null = tela toda; senão, o retângulo de um elemento (a arena, no computador)
+function irisBox(node){
+  var st = el.iris.style;
+  if (!node){ IRIS_BOX = null; st.left = st.top = st.width = st.height = st.right = st.bottom = ''; return; }
+  var r = node.getBoundingClientRect();
+  IRIS_BOX = {left:r.left, top:r.top, width:r.width, height:r.height};
+  st.left = r.left + 'px'; st.top = r.top + 'px'; st.width = r.width + 'px'; st.height = r.height + 'px'; st.right = 'auto'; st.bottom = 'auto';
+}
+function irisR(x, y){ var b = IRIS_BOX, W = b ? b.width : window.innerWidth, H = b ? b.height : window.innerHeight; if (b){ x -= b.left; y -= b.top; } return Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y))) + 12; }
 function irisSet(x, y, d, ms){
   var st = el.iris.style;
+  var b = IRIS_BOX; if (b){ x -= b.left; y -= b.top; }
   st.setProperty('--cx', x + 'px'); st.setProperty('--cy', y + 'px');
   var h = el.iris.firstChild.style;
   h.transition = ms ? 'width ' + ms + 'ms cubic-bezier(.45,0,.7,.5), height ' + ms + 'ms cubic-bezier(.45,0,.7,.5)' : 'none';
@@ -1426,6 +1564,17 @@ function irisOpen(x, y, done){
 function center(node){ var r = node.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }
 function zoomIn(cell, done){
   var ds = el.duelScreen, bs = el.boardScreen.style;
+  if (split()){
+    // computador: o tabuleiro fica onde está; a íris (já fechada sobre a arena) abre no robô
+    ds.style.visibility = '';
+    after(reduced() ? 0 : IRIS_HOLD, function(){
+      var bot = $('robot'), o = bot ? center(bot) : center(el.scr);
+      irisOpen(o[0], o[1]);
+      after(reduced() ? 60 : Math.round(IRIS_OPEN * .75), done);
+    });
+    return;
+  }
+  irisBox(null);
   ds.style.transition = 'none'; ds.style.transform = 'none';
   ds.classList.remove('zooming', 'entering');
   ds.style.visibility = 'hidden';                       // a arena fica montada, mas escondida até o escuro
@@ -1448,6 +1597,19 @@ function zoomIn(cell, done){
 }
 function zoomOut(done){
   var bot = $('robot'), o = bot ? center(bot) : center(el.scr);
+  if (split()){
+    irisBox(el.duelScreen);
+    irisClose(o[0], o[1], function(){
+      idleArena();
+      after(reduced() ? 0 : IRIS_HOLD, function(){
+        var a = center(el.stage);
+        irisOpen(a[0], a[1]);
+        after(reduced() ? 60 : Math.round(IRIS_OPEN * .45), done);
+      });
+    });
+    return;
+  }
+  irisBox(null);
   irisClose(o[0], o[1], function(){
     el.duelScreen.hidden = true;
     var bs = el.boardScreen.style;
@@ -1540,7 +1702,7 @@ function renderSlots(opts){
       var c = seq[i];
       var invalid = c === 'rep' && seq[i-1] !== 'walk' && seq[i-1] !== 'jump';
       html += '<div class="slot"><button class="block b-' + c + (invalid ? ' invalid' : '') + (opts.ghost ? ' ghost' : '') + '" data-i="' + i + '" aria-label="Remover ' + LABEL[c] + '">' +
-        ICON[c] + '<span>' + (c === 'rep' ? '2×' : LABEL[c]) + '</span>' + (opts.ghost ? '' : '<span class="x">✕</span>') + '</button></div>';
+        ICON[c] + '<span>' + SHORT[c] + '</span>' + (opts.ghost ? '' : '<span class="x">✕</span>') + '</button></div>';
     } else {
       html += '<div class="slot' + (i === seq.length ? ' next' : '') + '">' + (i + 1) + '</div>';
     }
@@ -1631,7 +1793,7 @@ function playSteps(res, onEnd){
         after(600, function(){ if (my === runId) onEnd(); });
       } else if (s.res === 'flag'){
         setFace('happy'); botAnim('cheer');
-        after(520, function(){ if (my === runId) onEnd(); });
+        after(D && !D.tutorial && !D.practice ? 40 : 520, function(){ if (my === runId) onEnd(); });
       } else {
         after(70, next);
       }
@@ -1666,9 +1828,10 @@ function errorText(res){
     case 'nostar':
       return 'Chegou sem ' + (res.left > 1 ? 'as estrelas' : 'a estrela') + '! Pise nela no caminho — pular por cima não pega.';
     case 'fall':
+      if (lv.challenge) return 'Bloco ' + n + (res.cmd === 'walk' ? ': o robô andou para dentro do buraco.' : ': o pulo terminou dentro do buraco.');
       if (res.cmd === 'spring') return 'Bloco ' + n + ': o robô pisou na mola e ela o lançou no buraco. Desvie dela aqui.';
       if (res.cmd === 'walk')
-        return 'Bloco ' + n + (res.rep ? ' (repetição)' : '') + ': você andou para o buraco. ' + (canJump ? 'Tente pular primeiro.' : '');
+        return 'Bloco ' + n + (res.rep ? ' (repetição)' : '') + ': você andou para o buraco. ' + (canJump ? 'Use Pular para passar por cima dele.' : '');
       return 'Bloco ' + n + (res.rep ? ' (repetição)' : '') + ': o pulo caiu no buraco. Pular avança 2 casas — tente Andar antes.';
     case 'off':
       if (res.cmd === 'spring') return 'Bloco ' + n + ': a mola lançou o robô para fora da pista.';
@@ -1677,7 +1840,7 @@ function errorText(res){
     case 'short':
       return 'O robô parou ' + (res.missing === 1 ? 'a 1 casa' : 'a ' + res.missing + ' casas') + ' da bandeira. Faltam passos.' + (res.left ? ' E ainda falta a estrela.' : '');
     case 'badrep':
-      return 'Bloco ' + n + ': Repetir 2× precisa de um Andar ou Pular logo antes.';
+      return 'Bloco ' + n + ': Repetir +2 vezes precisa de um Andar ou Pular logo antes.';
   }
   return 'Tente de novo.';
 }
@@ -1704,7 +1867,7 @@ function feedback(res){
     renderSlots(); updateCmdState();
     var b2 = el.slots.querySelectorAll('.block');
     if (b2[res.block]) b2[res.block].classList.add('bad');
-    if (D.errs >= 2 && !D.tutorial) showHint();   // dois erros seguidos: aponta um caminho, sem entregar a sequência
+    if (D.errs >= 2 && !D.tutorial && !D.level.challenge) showHint();   // dois erros seguidos: aponta um caminho, sem entregar a sequência
     coachUpdate();
   });
 }
@@ -1717,7 +1880,7 @@ function showHint(){
     for (var i = 0; i < r.steps.length; i++) if (r.steps[i].cmd === 'jump'){ at = r.steps[i].from; break; }
     if (at >= 0) txt = 'Dica: um pulo que funciona começa ' + (at === 0 ? 'no início' : 'na casa ' + at) + '.';
     else if (lv.t.indexOf('*') >= 0){ at = lv.t.indexOf('*'); txt = 'Dica: vá andando e pise na estrela da casa ' + at + '.'; }
-    else txt = 'Dica: são ' + (lv.t.length - 1) + ' passos até a bandeira.' + (lv.blocks.indexOf('rep') >= 0 ? ' Repetir 2× economiza blocos.' : '');
+    else txt = 'Dica: são ' + (lv.t.length - 1) + ' passos até a bandeira.' + (lv.blocks.indexOf('rep') >= 0 ? ' Repetir +2 vezes economiza blocos.' : '');
     D.hint = {at: at, txt: txt};
   }
   var tiles = el.track.querySelectorAll('.tile');
@@ -1766,6 +1929,10 @@ function resolveDuel(w, why){
   runId++;
   G.state = 'resolved';
   G.results.push(w);
+  G.board[D.cell] = w;                     // o estado real da partida muda agora; os dois tabuleiros leem dele
+  var early = split();
+  if (early) placeMark(D.cell, w, true);   // computador: o símbolo entra no tabuleiro ao lado
+  else renderMiniBoard(D.cell);            // celular: o símbolo entra no minitabuleiro do cabeçalho
   conquestFx(w);
   sfx(w === 'X' ? 'win' : 'lose');
   if (w !== 'X') buzz(120);
@@ -1790,6 +1957,7 @@ function resolveDuel(w, why){
   st.hidden = false;
   after(w === 'X' ? 1300 : 2200, function(){
     zoomOut(function(){
+      if (early){ after(200, function(){ afterMark(w); }); return; }
       placeMark(D.cell, w);
       after(520, function(){ afterMark(w); });
     });
@@ -1800,14 +1968,14 @@ function conquestFx(w){
   if (w === 'X'){ if (base) base.classList.add('lit'); if (goal) goal.classList.add('lit'); }
   if (bus){ bus.classList.remove('go-x','go-o'); void bus.offsetWidth; bus.classList.add(w === 'X' ? 'go-x' : 'go-o'); }
 }
-function placeMark(i, w){
+function placeMark(i, w, quiet){
   G.board[i] = w;
   var c = cells[i];
-  c.classList.remove('chosen','rivalpick','avail');
+  c.classList.remove('chosen','rivalpick','avail','live');
   if (G.cellT[i]) setMini(i, G.cellT[i]);
   c.classList.add('filled','pop', w === 'X' ? 'charge-x' : 'charge-o', w === 'X' ? 'mx' : 'mo');   // o pulso chega na casa e desenha o símbolo
   c.querySelector('.mark').innerHTML = markSVG(w);
-  sfx('mark');
+  if (!quiet) sfx('mark');
   c.setAttribute('aria-label', 'Casa ' + (i + 1) + ': ' + (w === 'X' ? symOf('X') + ', sua' : symOf('O') + ', do rival'));
 }
 function afterMark(w){
@@ -1841,6 +2009,7 @@ function endMatch(w, line){
   sfx(w === 'X' ? 'fanfare' : w === 'O' ? 'lose' : 'draw');
   if (w === 'X') confetti();
   save(); updateScore();
+  if (split()) setMsg('Fim do tabuleiro');
   setBoardMsg(w === 'X' ? 'Três em linha! Você venceu.' : w === 'O' ? 'O robô fechou uma linha.' : 'Nenhuma linha completa.');
   after(700, function(){
     el.endTitle.textContent = w === 'X' ? 'Tabuleiro ' + done + ' concluído' : w === 'O' ? 'O robô venceu' : 'Deu velha!';
@@ -1863,6 +2032,7 @@ function endMatch(w, line){
 /* Com a tela de resultado aberta, a placa sobe e encolhe para a linha vencedora continuar à vista */
 function fitBoardAboveSheet(){
   el.boardScreen.classList.add('ended');
+  if (split()){ el.boardWrap.style.width = ''; return; }
   var r = el.pcb.getBoundingClientRect();
   var top = window.innerHeight - el.endSheet.offsetHeight - 10;
   var over = r.bottom - top;
@@ -1919,7 +2089,7 @@ function endDemo(){
   el.runBtn.hidden = false;
   G.state = 'starting';
   renderSlots();
-  setMsg('Andar + Repetir 2× = 3 passos. Agora é sua vez!');
+  setMsg('Andar + Repetir +2 vezes = 1 + 2 = 3 passos. Agora é sua vez!');
   showControlsThenStart();
 }
 el.demoSkip.addEventListener('click', endDemo);
@@ -1947,7 +2117,10 @@ function startTutorial(){
   el.duelScreen.style.transform = 'none';
   el.duelScreen.style.opacity = '1';
   el.duelScreen.style.visibility = '';
-  el.duelScreen.classList.remove('zooming', 'entering');
+  el.duelScreen.classList.remove('zooming', 'entering', 'idle');
+  el.miniBoard.hidden = true;
+  irisBox(null);
+  syncLayout();
   el.skipTut.hidden = false;
   el.skipTut.textContent = 'Pular treino';
   el.bars.hidden = true;
@@ -2020,6 +2193,8 @@ function openMap(from){
   renderMap();
   el.mapScreen.hidden = false;
   el.boardScreen.hidden = true;
+  el.duelScreen.hidden = true; el.duelScreen.classList.remove('idle');
+  syncLayout();
   el.mapScreen.querySelector('.mapscroll').scrollTop = 0;
 }
 function closeMap(){
@@ -2027,8 +2202,8 @@ function closeMap(){
   el.mapScreen.hidden = true;
   el.boardScreen.hidden = false;
   var f = G.mapFrom;
-  if (f === 'over'){ G.state = 'over'; el.endSheet.hidden = false; }
-  else if (f === 'pickX'){ fitBoard(); startPickX(); }
+  if (f === 'over'){ G.state = 'over'; syncLayout(); el.endSheet.hidden = false; }
+  else if (f === 'pickX'){ G.state = 'pickX'; syncLayout(); fitBoard(); startPickX(); }
   else startMatch();
 }
 function renderMap(){
@@ -2124,7 +2299,7 @@ function renderOpts(){
 /* ---------- treino livre ---------- */
 var PRACTICE = {
   hole:   {name:'Buracos',    ids:['a2', 'c0'].concat(idsOf('b'), idsOf('c'))},
-  rep:    {name:'Repetir 2×', ids:['r1'].concat(idsOf('r'))},
+  rep:    {name:'Repetir +2 vezes', ids:['r1'].concat(idsOf('r'))},
   star:   {name:'Estrelas',   ids:['s0'].concat(idsOf('s'))},
   spring: {name:'Molas',      ids:['m0'].concat(idsOf('m'))}
 };
@@ -2139,7 +2314,9 @@ function startPractice(kind){
   el.pracCard.hidden = true; el.tutCard.hidden = true; el.stamp.hidden = true; el.demoSkip.hidden = true;
   el.duelScreen.hidden = false;
   el.duelScreen.style.transform = 'none'; el.duelScreen.style.opacity = '1';
-  el.duelScreen.classList.remove('zooming', 'entering');
+  el.duelScreen.classList.remove('zooming', 'entering', 'idle');
+  el.miniBoard.hidden = true;
+  syncLayout();
   el.duelTitle.innerHTML = 'Treino livre · ' + pk.name + '<small>sem rival e sem relógio</small>';
   el.skipTut.hidden = false; el.skipTut.textContent = 'Sair';
   el.bars.hidden = true;
