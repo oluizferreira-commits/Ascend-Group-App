@@ -477,6 +477,10 @@ body.cb .cell .mark svg circle{stroke-width:18}
 .mk svg{width:30px;height:30px}
 .mk[aria-checked="true"]{border-color:var(--x);color:#fff;background:#10213a;box-shadow:0 0 12px #3b9cff66,0 3px 0 #05080d}
 .mk:active{transform:translateY(2px)}
+.opt.reset{border-color:#5a2a2a}
+.opt.reset .rz{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;font-weight:900;color:#ff7a7a;background:#2a1416}
+.opt.reset.armed{border-color:#ff5a5a;background:#3a1518;box-shadow:0 0 14px #ff5a5a55}
+.opt.reset.armed small{color:#ffb0b0}
 .opt.optmark{cursor:default}
 .opt.optmark .markpick{margin:0;flex:none;width:150px}
 .opt.optmark .mk{height:46px;font-size:15px}
@@ -632,6 +636,7 @@ body.cb .cell .mark svg circle{stroke-width:18}
       <button id="optSound" class="opt" role="switch" aria-checked="true"><span>Som e vibração<small>Efeitos sonoros e vibração curta nos erros</small></span><i class="sw"></i></button>
       <button id="optBig" class="opt" role="switch" aria-checked="false"><span>Botões grandes<small>Comandos e encaixes maiores, bons para dedos pequenos</small></span><i class="sw"></i></button>
       <button id="optCb" class="opt" role="switch" aria-checked="false"><span>Modo daltônico<small>Buracos, erros e marcas ganham formas e padrões</small></span><i class="sw"></i></button>
+      <button id="optReset" class="opt reset"><span>Zerar progresso<small id="resetSub">Apaga tabuleiros, estrelas e recordes e volta ao início</small></span><i class="rz">↺</i></button>
     </div>
   </div>
 </section>
@@ -1097,7 +1102,7 @@ var el = {};
 ['boardScreen','duelScreen','board','boardMsg','pcb','scr','frameTr','traces','boardWrap','boardTitle','boardDuel','pickBar','pickFill','winLine','scoreX','scoreO','pauseBtn','pauseBtn2','tutBtn',
  'duelTitle','skipTut','bars','youRow','youFill','youTime','rivFill','rivTxt','msg','stage','track','controls','slots','cmds',
  'runBtn','demoSkip','stamp','tutCard','tutGo','endSheet','endTitle','endSub','againBtn','pauseOv','resumeBtn',
- 'mapBtn','mapScreen','mapBack','mapRec','mapNote','mapGrid','pracGrid','optMusic','optSound','optBig','optCb','pracCard','pracTxt','pracNext','pracExit','confetti','endStars','endRec','endNext','rivBot','tutBody','iris','scoreMe','scoreRiv','whoMe','whoRiv'].forEach(function(id){ el[id] = $(id); });
+ 'mapBtn','mapScreen','mapBack','mapRec','mapNote','mapGrid','pracGrid','optMusic','optSound','optBig','optCb','optReset','resetSub','pracCard','pracTxt','pracNext','pracExit','confetti','endStars','endRec','endNext','rivBot','tutBody','iris','scoreMe','scoreRiv','whoMe','whoRiv'].forEach(function(id){ el[id] = $(id); });
 
 /* ---------- tabuleiro ---------- */
 /* Miniatura de arena: os mesmos materiais da arena grande (oficina, plataformas, vão, bandeira e o robô) */
@@ -2018,6 +2023,7 @@ function openMap(from){
   el.mapScreen.querySelector('.mapscroll').scrollTop = 0;
 }
 function closeMap(){
+  if (resetArmed){ clearTimeout(resetArmed); disarmReset(); }
   el.mapScreen.hidden = true;
   el.boardScreen.hidden = false;
   var f = G.mapFrom;
@@ -2081,6 +2087,26 @@ function applyPrefs(){
   document.body.classList.toggle('bigui', !!P.bigui);
   document.body.classList.toggle('cb', !!P.cb);
 }
+/* zerar progresso: pede um segundo toque para confirmar; mantém só os ajustes (símbolo, som, etc.) */
+var resetArmed = 0;
+function disarmReset(){
+  resetArmed = 0; el.optReset.classList.remove('armed');
+  el.resetSub.textContent = 'Apaga tabuleiros, estrelas e recordes e volta ao início';
+}
+el.optReset.addEventListener('click', function(){
+  if (!resetArmed){
+    el.optReset.classList.add('armed');
+    el.resetSub.textContent = 'Tem certeza? Toque de novo para apagar tudo';
+    buzz(30);
+    resetArmed = setTimeout(disarmReset, 4000);
+    return;
+  }
+  clearTimeout(resetArmed);
+  var keep = {mark:P.mark, music:P.music, sound:P.sound, bigui:P.bigui, cb:P.cb};
+  try { localStorage.setItem('devem3', JSON.stringify(keep)); } catch(e){}
+  P = load(); save();
+  location.reload();
+});
 function renderOpts(){
   el.optSound.setAttribute('aria-checked', P.sound ? 'true' : 'false');
   el.optMusic.setAttribute('aria-checked', P.music ? 'true' : 'false');
