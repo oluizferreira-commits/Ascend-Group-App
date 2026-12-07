@@ -444,6 +444,30 @@ body.cb #winLine line.wo{stroke-width:12}
 body.cb .cell.mo .mark svg circle{stroke-width:18}
 @media (prefers-reduced-motion:reduce){.rivbot.near{animation:none}#confetti{display:none}}
 
+
+/* ---------- íris: um círculo fecha sobre a casa e abre na arena ---------- */
+#iris{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+#iris i{position:absolute;left:var(--cx);top:var(--cy);width:var(--d);height:var(--d);border-radius:50%;transform:translate(-50%,-50%);
+  border:3px solid #2ad4ff;box-shadow:0 0 18px 4px #2ad4ffaa,inset 0 0 18px 2px #2ad4ff66,0 0 0 300vmax #05080d}
+#iris.closed i{border-color:transparent;box-shadow:0 0 0 300vmax #05080d}
+
+/* ---------- treino guiado ---------- */
+.coach{position:relative;z-index:2}
+.coach::after{content:'';position:absolute;inset:-7px;border-radius:22px;border:3px solid var(--flag);pointer-events:none;
+  box-shadow:0 0 16px #ffd23f99;animation:coach 1s ease-in-out infinite}
+.block.coach::after{border-radius:16px}
+@keyframes coach{50%{transform:scale(1.04);opacity:.55}}
+.bottom-card{max-height:calc(100% - var(--st) - 40px);overflow-y:auto}
+.bottom-card .step{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.4px;color:#0b1020;background:var(--flag);border-radius:8px;padding:3px 9px;margin-bottom:8px}
+.bottom-card p{color:#c9d2ec;font-weight:700;font-size:16px;line-height:1.4;margin:-6px 0 16px;text-align:left}
+.bottom-card p b{color:#fff}
+.bottom-card p .cx{color:var(--x)} .bottom-card p .co{color:var(--o)}
+.bottom-card ol{text-align:left;margin:-4px 0 16px 0;padding-left:22px;color:#c9d2ec;font-weight:700;font-size:15px;line-height:1.4}
+.bottom-card ol li{margin-bottom:6px}
+.bottom-card ol b{color:#fff}
+@media (max-height:640px){.bottom-card p,.bottom-card ol{font-size:14px}.bottom-card h3{font-size:19px;margin-bottom:10px}}
+@media (prefers-reduced-motion:reduce){.coach::after{animation:none}}
+
 @media (prefers-reduced-motion:reduce){
   .cell.zap,.cell .ring,#winLine line,.cell.avail{animation:none!important}
   .cell.avail{box-shadow:0 3px 0 #05080d,0 0 0 3px #2ad4ff55}
@@ -568,7 +592,7 @@ body.cb .cell.mo .mark svg circle{stroke-width:18}
   </div>
   <div id="stamp" class="stamp" hidden></div>
   <div id="tutCard" class="bottom-card" hidden>
-    <h3>Cada bloco é um passo.<br>Bora disputar?</h3>
+    <div id="tutBody"></div>
     <button id="tutGo" class="big go">Jogar</button>
   </div>
 </section>
@@ -602,6 +626,7 @@ body.cb .cell.mo .mark svg circle{stroke-width:18}
   <button id="pracExit" class="ghost wide">Voltar ao mapa</button>
 </div>
 <div id="confetti" aria-hidden="true"></div>
+<div id="iris" aria-hidden="true" hidden><i></i></div>
 
 <div id="endSheet" class="sheet" hidden>
   <div id="endStars" class="estars" hidden></div>
@@ -664,6 +689,27 @@ function LV(id, t, slots, blocks, d, extra){
 }
 var W = ['walk'], WJ = ['walk','jump'], WJR = ['walk','jump','rep'];
 var TUTORIAL = LV('tut', '..F', 2, W, 0, {tip:'Leve o robô até a bandeira'});
+/* Treino guiado: três lições curtas, cada uma com um bloco novo e o caminho indicado */
+var LESSONS = [
+  {lv: LV('tut1', '..F', 2, W, 0, {tip:'Lição 1: cada Andar move o robô 1 casa. A bandeira está na casa 2. Coloque 2 blocos Andar e toque em Executar.'}),
+   sol: ['walk', 'walk'],
+   done: '<span class="step">LIÇÃO 1 CONCLUÍDA</span><h3>Isso! 2 Andar = 2 passos.</h3><p>Os blocos rodam <b>em ordem</b>, da esquerda para a direita. Colocou um bloco errado? <b>Toque nele</b> para tirar.</p>'},
+  {lv: LV('tut2', '._.F', 2, WJ, 0, {tip:'Lição 2: a casa 1 é um buraco! Pular avança 2 casas, por cima dele. Monte Pular e depois Andar.'}),
+   sol: ['jump', 'walk'],
+   done: '<span class="step">LIÇÃO 2 CONCLUÍDA</span><h3>Pulou o buraco!</h3><p><b>Pular sempre avança 2 casas.</b> Se o robô cair num buraco ou passar da bandeira, nada se perde: os blocos ficam lá para você corrigir.</p>'},
+  {lv: LV('tut3', '......F', 2, WJR, 0, {tip:'Lição 3: só cabem 2 blocos e a bandeira está longe. Repetir 2× faz o bloco anterior mais 2 vezes: Pular + Repetir 2× = 3 pulos.'}),
+   sol: ['jump', 'rep'],
+   done: '<span class="step">LIÇÃO 3 CONCLUÍDA</span><h3>Você programou um laço!</h3><p>Pular + Repetir 2× = <b>3 pulos = 6 casas</b>. Quando faltar espaço para os blocos, pense em <b>repetir</b>.</p>'}
+];
+var TUT_INTRO = '<span class="step">TREINO · 3 LIÇÕES RÁPIDAS</span><h3>Bem-vindo ao Dev em 3!</h3>' +
+  '<p>Você é o <b class="cx">X azul</b> e joga o jogo da velha contra o <b class="co">robô O laranja</b>. ' +
+  'Cada casa é uma corrida: <b>programe o seu robô</b> com blocos até a bandeira antes do rival.</p>' +
+  '<p>Aqui não tem relógio. Vamos aprender os 3 blocos: <b>Andar</b>, <b>Pular</b> e <b>Repetir 2×</b>.</p>';
+var TUT_RULES = '<span class="step">COMO É A DISPUTA</span><h3>Agora é pra valer</h3><ol>' +
+  '<li>Toque numa <b>casa do tabuleiro</b> para disputá-la (você tem 3 s para escolher).</li>' +
+  '<li>Monte a sequência e toque em <b>Executar</b> em até <b>6 s</b>. A barra laranja mostra o rival quase terminando.</li>' +
+  '<li>Chegou primeiro na bandeira? <b>A casa é sua.</b> Errou? Corrija e execute de novo, o relógio segue.</li>' +
+  '<li>Feche <b>3 X em linha</b> para vencer o tabuleiro. O próximo fica mais difícil.</li></ol>';
 /* Banco de percursos. d = ordem de dificuldade dentro do grupo (menor sai primeiro). */
 var LEVELS = [
   // Tabuleiro 1 — abertura fixa: chão plano, depois o primeiro salto
@@ -870,7 +916,9 @@ var SFX = {
   warn:   function(){ seq([740, 740], .07, 'square', .035, .1); },
   rival:  function(){ tone(392, .12, 'triangle', .07, 330); },
   fanfare:function(){ seq([523, 659, 784, 1047, 784, 1047], .18, 'triangle', .1, .11); },
-  draw:   function(){ seq([440, 440], .15, 'triangle', .08, .18); }
+  draw:   function(){ seq([440, 440], .15, 'triangle', .08, .18); },
+  irisIn: function(){ tone(700, .3, 'sine', .06, 180); },
+  irisOut:function(){ tone(200, .32, 'sine', .06, 760); }
 };
 function sfx(n){ if (!P.sound || paused) return; try { SFX[n](); } catch(e){} }
 function buzz(ms){ if (P.sound && navigator.vibrate) try { navigator.vibrate(ms); } catch(e){} }   // o Safari do iPhone não vibra por página
@@ -909,7 +957,7 @@ var el = {};
 ['boardScreen','duelScreen','board','boardMsg','pcb','scr','frameTr','traces','boardWrap','boardTitle','boardDuel','pickBar','pickFill','winLine','scoreX','scoreO','pauseBtn','pauseBtn2','tutBtn',
  'duelTitle','skipTut','bars','youRow','youFill','youTime','rivFill','rivTxt','msg','stage','track','controls','slots','cmds',
  'runBtn','demoSkip','stamp','tutCard','tutGo','endSheet','endTitle','endSub','againBtn','pauseOv','resumeBtn',
- 'mapBtn','mapScreen','mapBack','mapRec','mapNote','mapGrid','pracGrid','optSound','optBig','optCb','pracCard','pracTxt','pracNext','pracExit','confetti','endStars','endRec','endNext','rivBot'].forEach(function(id){ el[id] = $(id); });
+ 'mapBtn','mapScreen','mapBack','mapRec','mapNote','mapGrid','pracGrid','optSound','optBig','optCb','pracCard','pracTxt','pracNext','pracExit','confetti','endStars','endRec','endNext','rivBot','tutBody','iris'].forEach(function(id){ el[id] = $(id); });
 
 /* ---------- tabuleiro ---------- */
 /* Miniatura de arena: os mesmos materiais da arena grande (oficina, plataformas, vão, bandeira e o robô) */
@@ -1048,6 +1096,8 @@ function startMatch(){
   el.mapScreen.hidden = true;
   el.pracCard.hidden = true;
   el.confetti.innerHTML = '';
+  el.iris.hidden = true;
+  el.duelScreen.style.visibility = '';
   el.pickBar.classList.remove('on');
   el.duelScreen.hidden = true;
   el.boardScreen.hidden = false;
@@ -1197,44 +1247,70 @@ function showControlsThenStart(){
   after(200, function(){ if (D && !D.resolved){ G.state = 'input'; renderCmds(); renderSlots(); } });
 }
 
+/* Íris: o círculo fecha sobre um ponto, a tela troca no escuro e o círculo abre em outro ponto */
+var IRIS_T = 330;
+function irisR(x, y){ var W = window.innerWidth, H = window.innerHeight; return Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y))) + 12; }
+function irisSet(x, y, d, ms){
+  var st = el.iris.style;
+  st.setProperty('--cx', x + 'px'); st.setProperty('--cy', y + 'px');
+  var h = el.iris.firstChild.style;
+  h.transition = ms ? 'width ' + ms + 'ms cubic-bezier(.55,0,.75,.35), height ' + ms + 'ms cubic-bezier(.55,0,.75,.35)' : 'none';
+  st.setProperty('--d', d + 'px');
+}
+function reduced(){ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function irisClose(x, y, done){
+  var t = reduced() ? 80 : IRIS_T;
+  el.iris.hidden = false; el.iris.classList.remove('closed');
+  irisSet(x, y, 2 * irisR(x, y), 0);
+  void el.iris.offsetWidth;
+  irisSet(x, y, 0, t);
+  sfx('irisIn');
+  after(t + 20, function(){ el.iris.classList.add('closed'); done(); });
+}
+function irisOpen(x, y, done){
+  var t = reduced() ? 80 : IRIS_T + 30;
+  irisSet(x, y, 0, 0);
+  void el.iris.offsetWidth;
+  el.iris.classList.remove('closed');
+  var h = el.iris.firstChild.style;
+  h.transition = 'width ' + t + 'ms cubic-bezier(.25,.65,.45,1), height ' + t + 'ms cubic-bezier(.25,.65,.45,1)';
+  el.iris.style.setProperty('--d', 2 * irisR(x, y) + 'px');
+  sfx('irisOut');
+  after(t + 20, function(){ el.iris.hidden = true; if (done) done(); });
+}
+function center(node){ var r = node.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }
 function zoomIn(cell, done){
-  var ds = el.duelScreen, s = ds.style, bs = el.boardScreen.style;
-  s.transition = 'none'; s.transform = 'none'; bs.transition = 'none'; bs.transform = 'none';
-  var cr = cells[cell].querySelector('.mon').getBoundingClientRect();
-  var sr = el.scr.getBoundingClientRect();
-  // a tela da arena encolhe até caber no monitor da casa; o tabuleiro cresce na mesma proporção
-  var k = cr.width / sr.width, K = 1 / k;
-  var ccx = cr.left + cr.width / 2, ccy = cr.top + cr.height / 2, scx = sr.left + sr.width / 2, scy = sr.top + sr.height / 2;
-  D.zoom = {duel: 'translate(' + (ccx - k * scx) + 'px,' + (ccy - k * scy) + 'px) scale(' + k + ')',
-            board: 'translate(' + (scx - K * ccx) + 'px,' + (scy - K * ccy) + 'px) scale(' + K + ')'};
-  s.transform = D.zoom.duel;
-  ds.classList.add('zooming', 'entering');
-  void ds.offsetWidth;
-  s.transition = 'transform .42s cubic-bezier(.3,.7,.2,1)';
-  bs.transition = 'transform .42s cubic-bezier(.3,.7,.2,1), opacity .22s ease .18s';
-  s.transform = 'none';
-  ds.classList.remove('entering');
-  bs.transform = D.zoom.board;
-  el.boardScreen.classList.add('zoomed');
-  after(440, function(){ s.transition = 'none'; ds.classList.remove('zooming'); done(); });
+  var ds = el.duelScreen, bs = el.boardScreen.style;
+  ds.style.transition = 'none'; ds.style.transform = 'none';
+  ds.classList.remove('zooming', 'entering');
+  ds.style.visibility = 'hidden';                       // a arena fica montada, mas escondida até o escuro
+  var c = center(cells[cell].querySelector('.mon'));
+  // a câmera avança um pouco na casa enquanto o círculo fecha sobre ela
+  bs.transformOrigin = c[0] + 'px ' + c[1] + 'px';
+  bs.transition = 'transform ' + IRIS_T + 'ms cubic-bezier(.55,0,.75,.35)';
+  bs.transform = 'scale(1.35)';
+  irisClose(c[0], c[1], function(){
+    bs.transition = 'none'; bs.transform = 'none'; bs.transformOrigin = '';
+    el.boardScreen.classList.add('zoomed');
+    ds.style.visibility = '';
+    var bot = $('robot'), o = bot ? center(bot) : center(el.scr);
+    D.irisCell = c;
+    irisOpen(o[0], o[1]);
+    after(IRIS_T - 60, done);                            // os controles começam a subir enquanto o círculo termina de abrir
+  });
 }
 function zoomOut(done){
-  var ds = el.duelScreen, s = ds.style, bs = el.boardScreen.style, z = D.zoom;
-  s.transition = 'none'; s.transform = 'none';
-  ds.classList.add('zooming');
-  void ds.offsetWidth;
-  s.transition = 'transform .38s cubic-bezier(.5,0,.7,.4)';
-  bs.transition = 'transform .38s cubic-bezier(.5,0,.7,.4), opacity .2s ease';
-  s.transform = z ? z.duel : 'scale(.3)';
-  ds.classList.add('entering');
-  bs.transform = '';
-  el.boardScreen.classList.remove('zoomed');
-  after(400, function(){
+  var bot = $('robot'), o = bot ? center(bot) : center(el.scr);
+  irisClose(o[0], o[1], function(){
     el.duelScreen.hidden = true;
-    s.transition = 'none'; s.transform = 'none';
-    ds.classList.remove('zooming', 'entering');
+    var bs = el.boardScreen.style;
+    bs.transition = 'none'; bs.transform = 'none';
+    el.boardScreen.classList.remove('zoomed');
+    void el.boardScreen.offsetWidth;
     bs.transition = '';
-    done();
+    var c = center(cells[D.cell].querySelector('.mon'));
+    irisOpen(c[0], c[1]);
+    after(IRIS_T - 120, done);                           // o X/O começa a se desenhar com o círculo ainda abrindo
   });
 }
 
@@ -1355,7 +1431,7 @@ el.cmds.addEventListener('click', function(ev){
   D.seq.push(c);
   sfx('place');
   if (el.msg.classList.contains('err')){ if (D.hint) setMsg(D.hint.txt, 'hint'); else setMsg(levelTip(D.level, false)); }
-  renderSlots(); updateCmdState();
+  renderSlots(); updateCmdState(); coachUpdate();
 });
 el.slots.addEventListener('click', function(ev){
   var b = ev.target.closest('.block');
@@ -1363,7 +1439,7 @@ el.slots.addEventListener('click', function(ev){
   var i = +b.getAttribute('data-i');
   D.seq.splice(i, 1);
   sfx('remove');
-  renderSlots(); updateCmdState();
+  renderSlots(); updateCmdState(); coachUpdate();
 });
 
 /* ---------- execução ---------- */
@@ -1425,6 +1501,7 @@ function onRun(){
   var res = simulate(D.level, D.seq);
   if (res.reason === 'badrep'){ feedback(res); return; }
   setMsg('Executando…');
+  coachUpdate();
   sfx('run');
   playSteps(res, function(){
     if (res.ok){
@@ -1478,7 +1555,8 @@ function feedback(res){
     renderSlots(); updateCmdState();
     var b2 = el.slots.querySelectorAll('.block');
     if (b2[res.block]) b2[res.block].classList.add('bad');
-    if (D.errs >= 2) showHint();          // dois erros seguidos: aponta um caminho, sem entregar a sequência
+    if (D.errs >= 2 && !D.tutorial) showHint();   // dois erros seguidos: aponta um caminho, sem entregar a sequência
+    coachUpdate();
   });
 }
 
@@ -1697,47 +1775,89 @@ function endDemo(){
 }
 el.demoSkip.addEventListener('click', endDemo);
 
-/* ---------- treino ---------- */
+/* ---------- treino guiado ---------- */
+function showTutCard(html, btn, phase){
+  G.state = 'tutDone';
+  G.tutPhase = phase;
+  el.tutBody.innerHTML = html;
+  el.tutGo.textContent = btn;
+  el.tutCard.hidden = false;
+  el.tutCard.scrollTop = 0;
+  coachUpdate();
+}
 function startTutorial(){
   clearTimers(); runId++;
   G.mode = 'tutorial';
-  G.state = 'input';
-  D = {cell:-1, level:TUTORIAL, seq:[], clock:0, rival:TIME, resolved:false, timed:false, tutorial:true, newBlock:null};
   el.endSheet.hidden = true;
   el.boardScreen.hidden = true;
+  el.mapScreen.hidden = true;
+  el.pracCard.hidden = true;
+  el.iris.hidden = true;
   el.duelScreen.hidden = false;
   el.duelScreen.style.transform = 'none';
   el.duelScreen.style.opacity = '1';
+  el.duelScreen.style.visibility = '';
   el.duelScreen.classList.remove('zooming', 'entering');
-  el.duelTitle.innerHTML = 'Treino<small>sem cronômetro</small>';
   el.skipTut.hidden = false;
   el.skipTut.textContent = 'Pular treino';
-  el.mapScreen.hidden = true;
-  el.pracCard.hidden = true;
   el.bars.hidden = true;
   el.stamp.hidden = true;
-  el.tutCard.hidden = true;
   el.demoSkip.hidden = true;
   el.runBtn.hidden = false;
+  loadLesson(0);
+  showTutCard(TUT_INTRO, 'Começar a lição 1', 'intro');
+}
+function loadLesson(k){
+  clearTimers(); runId++;
+  G.lesson = k;
+  var L = LESSONS[k];
+  D = {cell:-1, level:L.lv, seq:[], clock:0, rival:TIME, resolved:false, timed:false, tutorial:true, newBlock: k === 1 ? 'jump' : k === 2 ? 'rep' : null};
+  el.duelTitle.innerHTML = 'Treino · Lição ' + (k + 1) + ' de ' + LESSONS.length + '<small>sem relógio</small>';
+  el.tutCard.hidden = true;
   el.controls.classList.remove('off');
-  setMsg('Leve o robô até a bandeira');
+  G.state = 'input';
+  setMsg(L.lv.tip);
   renderTrack(); renderSlots(); renderCmds(); layoutTrack();
+  coachUpdate();
+}
+/* Aponta o próximo toque: o bloco certo, o bloco a tirar ou o Executar */
+function coachUpdate(){
+  var on = document.querySelectorAll('.coach');
+  for (var i = 0; i < on.length; i++) on[i].classList.remove('coach');
+  if (G.mode !== 'tutorial' || G.state !== 'input' || !D || !D.tutorial || G.lesson == null) return;
+  var sol = LESSONS[G.lesson].sol, seq = D.seq, bad = -1;
+  for (var j = 0; j < seq.length; j++) if (seq[j] !== sol[j]){ bad = j; break; }
+  var target = null;
+  if (bad >= 0) target = el.slots.querySelectorAll('.block')[bad];
+  else if (seq.length < sol.length) target = el.cmds.querySelector('.cmd[data-c="' + sol[seq.length] + '"]');
+  else target = el.runBtn;
+  if (target) target.classList.add('coach');
 }
 function tutorialWin(){
   D.resolved = true;
-  G.state = 'tutDone';
   highlight(null);
-  setMsg('Isso! 2 blocos Andar = 2 passos.', 'good');
-  el.tutCard.hidden = false;
-  P.tut = true; save();
+  sfx('win');
+  setMsg('Chegou na bandeira!', 'good');
+  var k = G.lesson, last = k === LESSONS.length - 1;
+  showTutCard(LESSONS[k].done, last ? 'Ver como é a disputa' : 'Próxima lição', last ? 'rules' : 'next');
 }
 function finishTutorial(){
   P.tut = true; save();
+  G.lesson = null;
+  coachUpdate();
   el.tutCard.hidden = true;
   el.boardScreen.hidden = false;
   startMatch();
 }
-el.tutGo.addEventListener('click', finishTutorial);
+el.tutGo.addEventListener('click', function(){
+  if (G.mode !== 'tutorial' || el.tutCard.hidden) return;
+  var ph = G.tutPhase;
+  G.tutPhase = null;                                     // um toque só avança uma vez
+  if (ph === 'intro'){ el.tutCard.hidden = true; G.state = 'input'; updateCmdState(); renderSlots(); coachUpdate(); }
+  else if (ph === 'next') loadLesson(G.lesson + 1);
+  else if (ph === 'rules') showTutCard(TUT_RULES, 'Jogar!', 'play');
+  else if (ph === 'play') finishTutorial();
+});
 el.skipTut.addEventListener('click', function(){ if (G.mode === 'tutorial') finishTutorial(); else if (G.mode === 'practice') exitPractice(); });
 
 /* ---------- mapa ---------- */
